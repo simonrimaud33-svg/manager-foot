@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manager de foot</title>
+<meta name="claude:search" content="Jeu de carrière de manager de football : on dirige un club, on joue des matchs, on entraîne et recrute des joueurs et on suit le classement saison après saison. Interface mobile sur fond vert pelouse.">
+<style>
+:root{--bg:#e9efe6;--card:#fff;--ink:#14261b;--mute:#566a5c;--turf:#14633a;--on:#fff;--gold:#f2c230;--line:#ccd8cc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a13;--card:#17281e;--ink:#e8f1ea;--mute:#98ad9f;--line:#2c4235;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1a13;--card:#17281e;--ink:#e8f1ea;--mute:#98ad9f;--line:#2c4235;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:14px}
+header{background:var(--turf);color:var(--on);padding:16px;border-radius:10px;border-bottom:5px solid var(--gold)}
+h1{margin:0;font-size:24px}h2{font-size:17px;margin:18px 0 8px}
+nav{display:flex;gap:6px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px}
+nav{flex-wrap:wrap}nav button{flex:1}
+select,input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+button.on,button.go{background:var(--turf);color:var(--on);border-color:var(--turf)}
+button.go{width:100%;font-weight:700;padding:14px;margin-top:8px}
+button:disabled{opacity:.4}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+tr.me{font-weight:700;box-shadow:inset 4px 0 var(--gold)}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header id="head"></header>
+<nav id="nav"></nav>
+<div id="view"></div>
+</main>
+<script>
+const KEY='manager-foot-v2';
+const PRENOMS='Leo Hugo Sami Noah Adam Enzo Yanis Tom Milo Ilyes Nathan Rayan Lucas Mathis Kenji Diego Marco Idris Théo Malo Nolan Amir Luka Jonas'.split(' ');
+const NOMS='Martel Diallo Vasseur Moreno Kacem Lenoir Brunet Silva Perrin Haddad Keller Rossi Traoré Fabre Novak Santos Maillard Benali Costa Roussel Ndiaye Lambert Ortiz Weber'.split(' ');
+const CLUBS=['Mon FC','Olympique Riviera','AS des Monts','Racing du Port','Étoile Sud','FC Granit','US Vallée','Sporting Nord','Stade des Plaines','AC Lumière','Entente Ouest','Real Colline'];
+const SCHEMAS={'4-4-2':[1,4,4,2],'4-3-3':[1,4,3,3],'3-5-2':[1,3,5,2],'5-3-2':[1,5,3,2]};
+const STYLES={'Défensif':[-4,4],'Équilibré':[0,0],'Offensif':[4,-4]};
+const P=['G','D','M','A'],NJ=22;
+const alea=n=>Math.floor(Math.random()*n),pick=a=>a[alea(a.length)];
+const euros=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+let S,onglet='Match',filtre='Tous';
+
+function joueur(poste,base=50,age=17+alea(18)){
+  const niv=base+alea(22);
+  return{nom:pick(PRENOMS)+' '+pick(NOMS),poste,age,niv,pot:Math.min(94,niv+(age<24?5+alea(18):0)),forme:100,bless:0,susp:0,jaunes:0,buts:0,contrat:1+alea(4),sal:salaire(niv)};
+}
+function salaire(n){return Math.round((n-40)**2*12/100+5)*100}
+const valeur=j=>Math.round((Math.max(5,j.niv-40)**2*1500+(j.pot-j.niv)*15000)*(j.age>30?.5:1)/1000)*1000;
+const marche=()=>Array.from({length:32},(_,i)=>joueur(P[i%4],48+alea(18))).sort((a,b)=>b.niv-a.niv);
+const dispo=j=>!j.bless&&!j.susp;
+const reel=j=>j.niv*(.85+j.forme*.0015);
+function onze(){
+  const r=[];
+  SCHEMAS[S.schema].forEach((n,i)=>r.push(...S.effectif.filter(j=>j.poste===P[i]&&dispo(j)).sort((a,b)=>reel(b)-reel(a)).slice(0,n)));
+  const reste=S.effectif.filter(j=>dispo(j)&&!r.includes(j)).sort((a,b)=>reel(b)-reel(a));
+  while(r.length<11&&reste.length)r.push(reste.shift());
+  return r;
+}
+function force(i){
+  if(i)return S.forces[i];
+  const t=onze(),manque=SCHEMAS[S.schema].reduce((m,n,k)=>m+Math.max(0,n-t.filter(j=>j.poste===P[k]).length),0);
+  return Math.round(t.reduce((s,j)=>s+reel(j),0)/11-manque*1.5);
+}
+function calendrier(){
+  let t=CLUBS.map((c,i)=>i);const aller=[];
+  for(let r=0;r<11;r++){
+    aller.push([0,1,2,3,4,5].map(i=>r%2?[t[11-i],t[i]]:[t[i],t[11-i]]));
+    t=[t[0],t[11],...t.slice(1,11)];
+  }
+  return[...aller,...aller.map(j=>j.map(([a,b])=>[b,a]))];
+}
+function saison(){
+  S.journee=0;S.cal=calendrier();
+  S.table=CLUBS.map((c,i)=>({i,pts:0,j:0,bp:0,bc:0}));
+  S.forces=CLUBS.map(()=>55+alea(18));
+  S.marche=marche();
+  S.effectif.forEach(j=>Object.assign(j,{forme:100,bless:0,susp:0,jaunes:0,buts:0}));
+}
+function nouvelle(){
+  S={an:1,club:'Mon FC',budget:3000000,schema:'4-4-2',style:'Équilibré',billet:20,stade:1,centre:1,medic:1,
+    effectif:[...'GGGDDDDDDDDMMMMMMMMAAAAA'].map(p=>joueur(p)),msg:['Bienvenue, coach.']};
+  saison();
+}
+const mercato=()=>S.journee<4||(S.journee>=11&&S.journee<14);
+function buts(att,def){
+  let b=0;const p=Math.min(.35,Math.max(.04,.14+(att-def)*.007));
+  for(let i=0;i<9;i++)if(Math.random()<p)b++;
+  return b;
+}
+function jouer(){
+  const titu=onze();if(titu.length<11){S.msg=['Pas assez de joueurs disponibles : recrute.'];if(mercato())return;}
+  const journal=[];
+  for(const[a,b]of S.cal[S.journee]){
+    const st=STYLES[S.style],att=i=>force(i)+(i?0:st[0]),def=i=>force(i)+(i?0:st[1]);
+    const x=buts(att(a)+3,def(b)),y=buts(att(b),def(a)+3);
+    for(const[i,p,c]of[[a,x,y],[b,y,x]]){const l=S.table[i];l.j++;l.bp+=p;l.bc+=c;l.pts+=p>c?3:p===c?1:0}
+    if(a&&b)continue;
+    journal.push(`${nom(a)} ${x} - ${y} ${nom(b)}`);
+    const poids=titu.flatMap(j=>Array({G:0,D:1,M:3,A:6}[j.poste]).fill(j));
+    for(let k=0;k<(a?y:x)&&poids.length;k++){const j=pick(poids);j.buts++;journal.push(`⚽ ${j.nom}`)}
+    let recette=150000;
+    if(!a){const pub=Math.round(Math.min(S.stade*8000,Math.max(1000,S.stade*4000+6000-(S.billet-20)*350+(force(0)-60)*200)));recette+=pub*S.billet;journal.push(`${pub.toLocaleString('fr-FR')} spectateurs`)}
+    const salaires=S.effectif.reduce((s,j)=>s+j.sal,0);
+    S.budget+=recette-salaires;journal.push(`Recettes ${euros(recette)}, salaires ${euros(salaires)}`);
+  }
+  S.effectif.forEach(j=>{
+    if(j.bless)j.bless--;if(j.susp)j.susp--;
+    if(!titu.includes(j)){j.forme=Math.min(100,j.forme+25);return}
+    j.forme=Math.max(40,j.forme-12+S.medic*2);
+    if(Math.random()<.05/S.medic){j.bless=1+alea(5);journal.push(`🚑 ${j.nom} blessé ${j.bless} match(s)`)}
+    if(Math.random()<.12&&++j.jaunes%3===0){j.susp=1;journal.push(`🟨 ${j.nom} suspendu`)}
+    if(j.niv<j.pot&&Math.random()<.04*S.centre)j.niv++;
+  });
+  S.msg=journal;S.journee++;
+}
+const nom=i=>i?CLUBS[i]:S.club;
+const classement=()=>[...S.table].sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp);
+const info=t=>S.msg=[t];
+function finSaison(){
+  const rang=classement().findIndex(l=>l.i===0)+1,prime=(13-rang)*300000;
+  S.budget+=prime;S.an++;
+  const partis=[];
+  S.effectif=S.effectif.filter(j=>{
+    j.age++;j.contrat--;
+    if(j.age>31)j.niv-=2+alea(2);else if(j.age<25)j.niv=Math.min(j.pot,j.niv+alea(5));
+    if(j.contrat>0&&j.age<37)return true;
+    partis.push(j.nom);return false;
+  });
+  for(let i=0;i<2+S.centre;i++){const j=joueur(pick(P),38+S.centre*4,17);j.sal=500;j.contrat=3;S.effectif.push(j)}
+  saison();
+  S.msg=[`Saison terminée : ${rang}e, prime ${euros(prime)}.`,partis.length?'Départs : '+partis.join(', '):'Aucun départ.','Des jeunes du centre arrivent.'];
+}
+function action(a,n,x){
+  if(a==='jouer')jouer();
+  if(a==='suite')finSaison();
+  if(a==='acheter'&&mercato()){
+    const j=S.marche[n],offre=valeur(j)*x;
+    if(S.budget>=offre){
+      if(Math.random()<(x<1?.3:x>1?1:.7)){S.budget-=offre;j.contrat=3;S.effectif.push(j);info(`${j.nom} signe pour ${euros(offre)}.`)}
+      else info(`Offre refusée pour ${j.nom}.`);
+      S.marche.splice(n,1);onglet='Match';
+    }
+  }
+  const j=S.effectif[n];
+  if(a==='vendre'&&mercato()&&S.effectif.length>16){const p=valeur(j)*(.7+Math.random()*.4);S.budget+=p;S.effectif.splice(n,1);info(`${j.nom} vendu ${euros(p)}.`);onglet='Match'}
+  if(a==='prolonger'&&S.budget>=j.sal*10){S.budget-=j.sal*10;j.contrat+=2;j.sal=Math.round(Math.max(j.sal*1.15,salaire(j.niv))/100)*100}
+  if(a==='amelio'&&S[n]<5&&S.budget>=S[n]*1500000){S.budget-=S[n]*1500000;S[n]++}
+  sauver();
+}
+function sauver(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}afficher()}
+function regler(k,v){S[k]=v;sauver()}
+const btn=(t,a,off)=>`<button ${off?'disabled':''} onclick="action(${a})">${t}</button>`;
+const choix=(k,opts)=>`<select onchange="regler('${k}',this.value)">${opts.map(o=>`<option ${S[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
+const fiche=j=>`${j.nom}<br><small>${j.poste}, ${j.age} ans, niv. ${j.niv} (potentiel ${j.pot})</small>`;
+function afficher(){
+  head.innerHTML=`<h1></h1>Saison ${S.an}, budget ${euros(S.budget)}<br>Force de l’équipe : ${force(0)}`;
+  head.firstChild.textContent=S.club;
+  nav.innerHTML=['Match','Équipe','Transferts','Club','Classement'].map(o=>`<button class="${o===onglet?'on':''}" onclick="onglet='${o}';afficher()">${o}</button>`).join('');
+  let h='';
+  if(onglet==='Match'){
+    if(S.journee<NJ){
+      const[a,b]=S.cal[S.journee].find(m=>m.includes(0));
+      h=`<h2>Journée ${S.journee+1} sur ${NJ}</h2><p><span id="a"></span> (${force(a)}) contre <span id="b"></span> (${force(b)})</p><p>${choix('schema',Object.keys(SCHEMAS))} ${choix('style',Object.keys(STYLES))}</p><button class="go" onclick="action('jouer')">Jouer le match</button>`;
+    }else h=`<button class="go" onclick="action('suite')">Passer à la saison suivante</button>`;
+    h+='<p id="journal" style="white-space:pre-line"></p>';
+  }
+  const t=onze();
+  if(onglet==='Équipe')h=`<p><small>★ titulaire. Prolonger coûte 10 salaires.</small></p><table>`+S.effectif.map((j,n)=>[j,n]).sort((u,v)=>P.indexOf(u[0].poste)-P.indexOf(v[0].poste)).map(([j,n])=>`<tr><td>${t.includes(j)?'★':''}${j.bless?'🚑':''}${j.susp?'🟨':''}</td><td>${fiche(j)}<br><small>forme ${j.forme}%, ${j.buts} but(s), ${euros(j.sal)}/match, contrat ${j.contrat} an(s)</small></td><td>${btn('Prolonger',`'prolonger',${n}`,S.budget<j.sal*10||j.contrat>3)} ${btn('Vendre',`'vendre',${n}`,!mercato()||S.effectif.length<=16)}</td></tr>`).join('')+'</table>';
+  if(onglet==='Transferts')h=`<p>${mercato()?'Mercato ouvert. Une offre basse risque d’être refusée.':'Mercato fermé (journées 1 à 4 et 12 à 14).'}</p><p><select onchange="filtre=this.value;afficher()">${['Tous',...P].map(o=>`<option ${o===filtre?'selected':''}>${o}</option>`).join('')}</select></p><table>`+S.marche.map((j,n)=>filtre!=='Tous'&&j.poste!==filtre?'':`<tr><td>${fiche(j)}<br><small>valeur ${euros(valeur(j))}, ${euros(j.sal)}/match</small></td><td>${[[.85,'Offre basse'],[1,'Prix juste'],[1.25,'Forcer']].map(([x,l])=>btn(l,`'acheter',${n},${x}`,!mercato()||S.budget<valeur(j)*x)).join(' ')}</td></tr>`).join('')+'</table>';
+  if(onglet==='Club')h=`<h2>Nom du club</h2><input id="nc" maxlength="24" onchange="regler('club',this.value.trim()||'Mon FC')"><h2>Prix du billet : ${S.billet} €</h2><input type="range" min="5" max="50" value="${S.billet}" onchange="regler('billet',+this.value)"><h2>Installations</h2>`+[['stade','Stade'],['centre','Formation des jeunes'],['medic','Staff médical']].map(([k,l])=>`<p>${l} : niveau ${S[k]} sur 5<br>${S[k]<5?btn('Améliorer pour '+euros(S[k]*1500000),`'amelio','${k}'`,S.budget<S[k]*1500000):''}</p>`).join('');
+  if(onglet==='Classement')h='<table><tr><th>Club</th><th>J</th><th>Diff.</th><th>Pts</th></tr>'+classement().map(l=>`<tr class="${l.i?'':'me'}"><td>${l.i?CLUBS[l.i]:'★ Ton club'}</td><td>${l.j}</td><td>${l.bp-l.bc}</td><td>${l.pts}</td></tr>`).join('')+'</table>';
+  view.innerHTML=h;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  if(onglet==='Match'){set('journal',S.msg.join('\n'));if(S.journee<NJ){const[a,b]=S.cal[S.journee].find(m=>m.includes(0));set('a',nom(a));set('b',nom(b))}}
+  const nc=document.getElementById('nc');if(nc)nc.value=S.club;
+}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)nouvelle();
+afficher();
+</script>
+</body>
+</html>
