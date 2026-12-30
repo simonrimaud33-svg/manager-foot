@@ -2,435 +2,97 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Manager de foot</title>
-<meta name="claude:search" content="Jeu de carrière de manager de football : on dirige un club, on joue des matchs, on entraîne et recrute des joueurs et on suit le classement saison après saison. Interface mobile sur fond vert pelouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manager de foot — V2</title>
 <style>
-:root{--bg:#e9efe6;--card:#fff;--ink:#14261b;--mute:#566a5c;--turf:#14633a;--on:#fff;--gold:#f2c230;--line:#ccd8cc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a13;--card:#17281e;--ink:#e8f1ea;--mute:#98ad9f;--line:#2c4235;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0e1a13;--card:#17281e;--ink:#e8f1ea;--mute:#98ad9f;--line:#2c4235;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:14px}
-header{background:var(--turf);color:var(--on);padding:16px;border-radius:10px;border-bottom:5px solid var(--gold)}
-h1{margin:0;font-size:24px}h2{font-size:17px;margin:18px 0 8px}
-nav{display:flex;gap:6px;margin:12px 0}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px}
-nav{flex-wrap:wrap}nav button{flex:1}
-select,input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-button.on,button.go{background:var(--turf);color:var(--on);border-color:var(--turf)}
-button.go{width:100%;font-weight:700;padding:14px;margin-top:8px}
-button:disabled{opacity:.4}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
-tr.me{font-weight:700;box-shadow:inset 4px 0 var(--gold)}
-small{color:var(--mute)}
-body{padding-bottom:90px}
-header{background:repeating-linear-gradient(90deg,#14633a 0 40px,#17703f 40px 80px)}
-nav{position:fixed;bottom:0;left:0;right:0;margin:0;flex-wrap:nowrap;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:3px}
-nav button{border:0;font-size:12px;padding:8px 2px;min-width:0}
-button{min-height:40px}
-table.cartes,.cartes tbody,.cartes tr,.cartes td{display:block;background:none;border:0}
-.cartes tr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
-.note{display:inline-block;background:var(--turf);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;margin-right:6px}
-.barre{height:6px;background:var(--line);border-radius:3px;margin:4px 0}
-.barre i{display:block;height:100%;background:var(--gold);border-radius:3px}
-.score{background:var(--card);border-radius:10px;padding:14px;text-align:center;font-size:20px;font-weight:700;border:2px solid var(--gold)}
-.terrain{position:relative;height:500px;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(#14633a 0 50px,#17703f 50px 100px);border:2px solid #fff6}
-.terrain>svg{position:absolute;inset:0;width:100%;height:100%}
-.carte{position:absolute;width:19%;transform:translateX(-50%);background:linear-gradient(160deg,#fff1b8,#e0ad2b);color:#221a02;border-radius:8px 8px 18px 18px;text-align:center;font-size:9px;line-height:1.35;padding:3px 1px 7px;box-shadow:0 3px 6px #0006}
-.carte.arg{background:linear-gradient(160deg,#f4f6f8,#aab4bd)}.carte.bro{background:linear-gradient(160deg,#f1cba3,#b4773f)}
-.carte b{font-size:17px;display:block}.carte strong{display:block;white-space:nowrap;overflow:hidden;border-block:1px solid #0003}
-.carte span{display:grid;grid-template-columns:1fr 1fr}
-.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.grille .carte{position:static;width:auto;transform:none}
-.carte{cursor:pointer}.carte.sel{outline:3px solid #fff;box-shadow:0 0 0 6px var(--turf)}
-.terrain{height:540px}.tete{width:48px;height:48px;display:block;margin:1px auto}
-.fiche{position:fixed;left:6px;right:6px;bottom:62px;z-index:5;background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:8px;display:grid;grid-template-columns:80px 1fr;gap:8px}
-.fiche .carte{position:static;width:auto;transform:none}
-.carte.ok{outline:3px dashed #5dff7a}.carte.non{filter:grayscale(1) brightness(.75)}
-nav{z-index:6}
-.aide{background:var(--card);border-left:5px solid var(--gold);border-radius:8px;padding:10px;font-weight:600}
-nav button{font-size:11px;padding:8px 0}
-body{min-height:100vh}
-body[data-o=Match]{background:radial-gradient(circle at 50% 0,#f2c23055,transparent 55%) fixed,repeating-linear-gradient(90deg,#14633a22 0 40px,transparent 40px 80px) fixed,var(--bg)}
-body[data-o=Équipe]{background:repeating-linear-gradient(#14633a33 0 60px,transparent 60px 120px) fixed,var(--bg)}
-body[data-o=Transferts]{background:repeating-linear-gradient(45deg,#2f6fd622 0 18px,transparent 18px 36px) fixed,var(--bg)}
-body[data-o=Budget]{background:radial-gradient(#d9a40066 3px,transparent 4px) 0 0/26px 26px fixed,var(--bg)}
-body[data-o=Club]{background:repeating-linear-gradient(#a4442a22 0 14px,transparent 14px 16px) fixed,repeating-linear-gradient(90deg,#a4442a22 0 2px,transparent 2px 40px) fixed,var(--bg)}
-body[data-o=Classement]{background:linear-gradient(160deg,#7b3fd455,transparent 60%) fixed,var(--bg)}
-.boite{background:var(--card);border-radius:10px;padding:10px;margin-bottom:8px}
-.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-.tuiles div{background:var(--card);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px}
-.tuiles b{display:block;font-size:14px;white-space:nowrap}
-.rang{font-size:12px}.rang td,.rang th{padding:8px 3px;text-align:center}.rang td:nth-child(2){text-align:left}
-.rang tr.monte td:first-child{background:#2fa35a;color:#fff}.rang tr.descend td:first-child{background:#d6453c;color:#fff}
-.v,.n,.d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px;background:#999}.v{background:#2fa35a}.d{background:#d6453c}
+:root{--bg:#eaf0e8;--card:#fff;--ink:#17291d;--muted:#607365;--green:#14633a;--gold:#f2c230;--line:#d3ded3;--red:#c84343}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-bottom:82px}
+main{max-width:760px;margin:auto;padding:12px}header{background:linear-gradient(120deg,#104b2c,#19804a);color:white;padding:18px;border-radius:14px;border-bottom:5px solid var(--gold)}
+h1{font-size:24px;margin:0 0 5px}h2{font-size:18px;margin:18px 0 9px}h3{font-size:15px;margin:8px 0}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;gap:4px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);overflow:auto}
+nav button{flex:1;min-width:65px;font-size:12px;padding:9px 5px}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;min-height:40px}button.primary,.active{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.4;cursor:not-allowed}
+.panel,.tile,.player,.notice{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0}
+.notice{border-left:5px solid var(--gold);font-weight:600}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tile{text-align:center;font-size:12px;margin:0}.tile b{display:block;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.muted,small{color:var(--muted)}.tag{display:inline-block;background:#e8f2e9;color:#14532d;border-radius:6px;padding:2px 6px;font-weight:700;font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line);font-size:13px}tr.me{font-weight:bold;background:#fff5d5}
+.pitch{height:470px;position:relative;border:3px solid white;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(#14633a 0 58px,#17703f 58px 116px)}
+.pitch:before{content:"";position:absolute;inset:50% 0 auto;border-top:2px solid #ffffff99}.pitch:after{content:"";position:absolute;width:110px;height:110px;border:2px solid #ffffff99;border-radius:50%;left:calc(50% - 55px);top:calc(50% - 55px)}
+.pcard{position:absolute;transform:translate(-50%,-50%);width:64px;text-align:center;background:linear-gradient(#fff0b2,#d7a52a);color:#211800;border-radius:8px;padding:4px 2px;font-size:10px;box-shadow:0 2px 5px #0007;cursor:pointer}
+.pcard b{display:block;font-size:17px}.pcard span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard.selected{outline:3px solid white}.pcard.swap{outline:3px dashed #7cff89}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}.player{margin:0}.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--gold)}
+.bigscore{text-align:center;font-size:22px;font-weight:800;border:2px solid var(--gold);background:var(--card);padding:16px;border-radius:12px}
+button+button{margin-left:3px}.history{white-space:pre-line;line-height:1.7}
+@media(min-width:600px){main{padding:18px}.pitch{height:520px}}
 </style>
 </head>
-<body>
-<main>
-<header id="head">Le jeu ne s’est pas lancé : le code du fichier est incomplet ou contient une erreur.</header>
-<nav id="nav"></nav>
-<div id="view"></div>
+<body><main>
+<header><h1 id="clubTitle">Mon FC</h1><div id="topInfo">Saison 1 · Budget 3 000 000 €</div></header>
+<nav id="nav"></nav><div id="app"></div>
 </main>
 <script>
-window.onerror=(m,f,l)=>{document.getElementById('head').textContent='Erreur ligne '+l+' : '+m};
-</script>
-<script>
-const KEY='manager-foot-v2';
-const PRENOMS='Leo Hugo Sami Noah Adam Enzo Yanis Tom Milo Ilyes Nathan Rayan Lucas Mathis Kenji Diego Marco Idris Théo Malo Nolan Amir Luka Jonas'.split(' ');
-const NOMS='Martel Diallo Vasseur Moreno Kacem Lenoir Brunet Silva Perrin Haddad Keller Rossi Traoré Fabre Novak Santos Maillard Benali Costa Roussel Ndiaye Lambert Ortiz Weber'.split(' ');
-let CLUBS=['Mon FC','Olympique Riviera','AS des Monts','Racing du Port','Étoile Sud','FC Granit','US Vallée','Sporting Nord','Stade des Plaines','AC Lumière','Entente Ouest','Real Colline'];
-const LIGUES={3:CLUBS,
-2:['Mon FC','FC Atlantique','AS Volcan','Olympique des Dunes','US Forteresse','Racing Boréal','SC Mistral','Étoile du Canal','Athletic Riviera','FC Horizon','AS Corniche','Union Plateau'],
-1:['Mon FC','Royal Capitale','Inter Azur','Dynamo Nord','Atlas FC','Olympique Phénix','Real Océan','AC Titan','Sporting Comète','FC Impérial','Juventa Sud','Borussia Lac']};
-const SPONSORS={'Sûr':'60 000 € à chaque match','Ambitieux':'200 000 € par victoire'};
-const compta=(c,v)=>{if(v)S.compte[c]=(S.compte[c]||0)+v};
-const SCHEMAS={'4-4-2':[1,4,4,2],'4-3-3':[1,4,3,3],'3-5-2':[1,3,5,2],'5-3-2':[1,5,3,2]};
-const STYLES={'Défensif':[-4,4],'Équilibré':[0,0],'Offensif':[4,-4]};
-const PAYS=['🇫🇷','🇧🇷','🇪🇸','🇸🇳','🇮🇹'];
-const code=(j,k)=>[...j.nom+k].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7);
-const pays=j=>PAYS[code(j,'p')%5];
-// Statistiques selon le poste
-function stats(j){
-  const bonus={G:[-20,-35,-5,0,6,2],D:[-2,-18,-6,-8,6,4],M:[0,-5,6,4,-6,-2],A:[6,6,-5,4,-28,0]}[j.poste];
-  return(j.poste==='G'?['PLO','JAP','DEG','REF','PLA','VIT']:['VIT','TIR','PAS','DRI','DEF','PHY']).map((l,i)=>[l,Math.max(20,Math.min(99,j.niv+bonus[i]+code(j,l)%9-4))]);
-}
-// Joueurs placés sur le terrain, attaque en haut
-function placer(){
-  const t=onze(),lignes=SCHEMAS[S.schema].map((n,i)=>{const l=t.filter(j=>j.poste===P[i]).slice(0,n);return{n,l}});
-  const reste=t.filter(j=>!lignes.some(x=>x.l.includes(j)));
-  lignes.forEach(x=>{while(x.l.length<x.n&&reste.length)x.l.push(reste.shift())});
-  return lignes.map((x,i)=>x.l.map((j,k)=>({j,x:(k+.5)/x.l.length*100,y:[77,52,27,2][i]})));
-}
-function liens(){
-  const l=placer(),r=[];
-  l.forEach((rang,i)=>rang.forEach((a,k)=>{
-    if(rang[k+1])r.push([a,rang[k+1]]);
-    if(l[i+1]&&l[i+1].length)r.push([a,l[i+1].reduce((m,b)=>Math.abs(b.x-a.x)<Math.abs(m.x-a.x)?b:m)]);
-  }));
-  return r;
-}
-const entente=()=>{const l=liens();return l.length?Math.round(l.filter(([a,b])=>pays(a.j)===pays(b.j)).length/l.length*100):0};
-function terrain(){
-  return`<h2>Entente : ${entente()}%</h2><div class="terrain"><svg viewBox="0 0 100 100" preserveAspectRatio="none">`+liens().map(([a,b])=>`<line x1="${a.x}" y1="${a.y+9}" x2="${b.x}" y2="${b.y+9}" stroke="${pays(a.j)===pays(b.j)?'#5dff7a':'#ffb03a'}" stroke-width=".8"/>`).join('')+'</svg>'+placer().flat().map(({j,x,y})=>carte(j,`left:${x}%;top:${y}%`)).join('')+'</div><h2>Remplaçants</h2>'+P.map(p=>{const l=banc().filter(j=>j.poste===p);return l.length?`<h2>${ROLES[p]}</h2>`+grille(l.map(j=>carte(j,''))):''}).join('');
-}
-function carte(j,style,detail){
-  const n=S.effectif.indexOf(j);
-  let etat='';
-  if(sel&&sel!==j&&n>=0&&onglet==='Équipe'){const t=onze();etat=sel.poste===j.poste&&t.includes(sel)!==t.includes(j)&&dispo(sel)&&dispo(j)?'ok':'non'}
-  return`<div class="carte ${etat} ${j.niv>=75?'':j.niv>=65?'arg':'bro'} ${sel===j?'sel':''}" style="${style}" ${n<0?'':`onclick="choisir(${n})"`}><b>${j.niv}</b>${j.poste} ${pays(j)}${j.bless?' 🚑':j.susp?' 🟨':''}${tete(j)}<strong>${j.nom.split(' ')[1]}</strong>${detail?`<span>${stats(j).map(([l,v])=>`<i>${v} ${l}</i>`).join('')}</span>`:''}</div>`;
-}
-const banc=()=>{const t=onze();return S.effectif.filter(j=>!t.includes(j)).sort((a,b)=>P.indexOf(a.poste)-P.indexOf(b.poste)||reel(b)-reel(a))};
-// Toucher deux joueurs du même poste pour les échanger
-function choisir(n){
-  const j=S.effectif[n];
-  if(!sel||sel===j){sel=sel?null:j;afficher();return}
-  const t=onze(),a=sel;sel=null;
-  if(a.poste===j.poste&&t.includes(a)!==t.includes(j)&&dispo(a)&&dispo(j)){
-    S.effectif.forEach(k=>k.pr=t.includes(k)?1:0);
-    [a.pr,j.pr]=[j.pr,a.pr];sauver();
-  }else{sel=j;afficher()}
-}
-// Visage dessiné à partir du nom : toujours le même pour un joueur
-function tete(j){
-  const[peau,ombre]=[['#ffdcc2','#e9b08c'],['#f0bd94','#d2946a'],['#d29a6c','#b07848'],['#a56b43','#85502d'],['#754a30','#59341f']][code(j,'s')%5];
-  const poil=['#17110d','#3d2414','#6e4523','#c99a4b','#8f3b1d'][code(j,'h')%5];
-  const coupe=[
-    'M13 27Q11 7 32 7Q53 7 51 27Q49 18 44 16Q32 20 20 16Q15 18 13 27Z',
-    'M12 30Q8 8 26 7Q36 1 48 10Q56 16 51 30Q50 19 43 15Q30 24 18 19Q14 22 12 30Z',
-    'M14 25Q14 10 32 10Q50 10 50 25Q45 15 32 15Q19 15 14 25Z',
-    'M13 26Q10 12 22 11Q26 2 40 5Q50 6 46 12Q55 16 51 26Q47 17 32 17Q17 17 13 26Z',
-    'M13 27C5 22 9 12 16 13C15 4 28 2 32 7C38 1 50 5 48 13C57 13 59 23 51 27Q48 17 32 17Q16 17 13 27Z'][code(j,'c')%5];
-  const barbe=code(j,'b')%4;
-  return`<svg class="tete" viewBox="0 0 64 64">
-<path d="M6 64Q8 50 24 47H40Q56 50 58 64Z" fill="#14633a"/><path d="M24 47L32 56L40 47Z" fill="#fff"/>
-<path d="M26 37H38V48Q32 53 26 48Z" fill="${ombre}"/>
-<circle cx="15" cy="29" r="4" fill="${peau}"/><circle cx="49" cy="29" r="4" fill="${peau}"/>
-<path d="M15 24Q15 10 32 10Q49 10 49 24Q49 38 41 44Q32 50 23 44Q15 38 15 24Z" fill="${peau}"/>
-${barbe===0?`<path d="M16 31Q18 48 32 48Q46 48 48 31Q43 38 38 36H26Q21 38 16 31Z" fill="${poil}"/>`:barbe===1?`<path d="M18 34Q22 47 32 47Q42 47 46 34Q42 45 32 45Q22 45 18 34Z" fill="${poil}" opacity=".5"/>`:''}
-<path d="${coupe}" fill="${poil}"/>
-<path d="M21 24Q25 21.5 29 24M35 24Q39 21.5 43 24" fill="none" stroke="${poil}" stroke-width="1.8" stroke-linecap="round"/>
-<ellipse cx="25" cy="28.5" rx="3.4" ry="2.4" fill="#fff"/><ellipse cx="39" cy="28.5" rx="3.4" ry="2.4" fill="#fff"/>
-<circle cx="25.4" cy="28.6" r="1.7" fill="#25170f"/><circle cx="38.6" cy="28.6" r="1.7" fill="#25170f"/>
-<path d="M32 28L30 35Q32 36.5 34.500 35" fill="none" stroke="${ombre}" stroke-width="1.5" stroke-linecap="round"/>
-<path d="M26.500 40Q32 43.500 37.500 40" fill="none" stroke="#8c3d33" stroke-width="2" stroke-linecap="round"/></svg>`;
-}
-const ROLES={G:'Gardien',D:'Défenseurs',M:'Milieux',A:'Attaquants'};
-const grille=l=>`<div class="grille">${l.join('')}</div>`;
-const ENTR={'Repos':[8,0],'Normal':[0,1],'Intensif':[-7,2.5]};
-const objectif=()=>S.div===1?6:3;
-const P=['G','D','M','A'],NJ=22;
-const alea=n=>Math.floor(Math.random()*n),pick=a=>a[alea(a.length)];
-const euros=n=>Math.round(n).toLocaleString('fr-FR')+' €';
-let S,onglet='Match',filtre='Tous',sur=false,sel=null,alerte='',tri='Note',maxi=0,vue='Acheter',cherche='';
-
-function joueur(poste,base=50,age=17+alea(18)){
-  const niv=base+alea(22);
-  return{nom:pick(PRENOMS)+' '+pick(NOMS),poste,age,niv,pot:Math.min(94,niv+(age<24?5+alea(18):0)),forme:100,bless:0,susp:0,jaunes:0,buts:0,contrat:1+alea(4),sal:salaire(niv)};
-}
-function salaire(n){return Math.round((n-40)**2*12/100+5)*100}
-const valeur=j=>Math.round((Math.max(5,j.niv-40)**2*1500+(j.pot-j.niv)*15000)*(j.age>30?.5:1)/1000)*1000;
-const marche=()=>Array.from({length:32},(_,i)=>joueur(P[i%4],48+(3-S.div)*7+alea(18))).sort((a,b)=>b.niv-a.niv);
-const libres=()=>Array.from({length:8},(_,i)=>{const j=joueur(P[i%4],45+alea(12),24+alea(12));j.sal=Math.round(j.sal*1.6/100)*100;return j});
-const noter=t=>S.transferts=[`Saison ${S.an} : ${t}`,...S.transferts].slice(0,15);
-function offrir(){
-  if(!mercato()||S.offre||Math.random()>(S.effectif.some(k=>k.avendre)?.85:.4))return;
-  const aVendre=S.effectif.filter(k=>k.avendre),possibles=S.effectif.filter(k=>!k.pret);const j=pick(aVendre.length?aVendre:possibles);if(!j)return;S.offre={nom:j.nom,prix:Math.round(valeur(j)*(.9+Math.random()*.6))};
-}
-const dispo=j=>!j.bless&&!j.susp;
-const reel=j=>j.niv*(.85+j.forme*.0015);
-function onze(){
-  const r=[];
-  SCHEMAS[S.schema].forEach((n,i)=>r.push(...S.effectif.filter(j=>j.poste===P[i]&&dispo(j)).sort((a,b)=>(b.pr||0)-(a.pr||0)||reel(b)-reel(a)).slice(0,n)));
-  const reste=S.effectif.filter(j=>dispo(j)&&!r.includes(j)).sort((a,b)=>reel(b)-reel(a));
-  while(r.length<11&&reste.length)r.push(reste.shift());
-  return r;
-}
-function force(i){
-  if(i)return S.forces[i];
-  const t=onze(),manque=SCHEMAS[S.schema].reduce((m,n,k)=>m+Math.max(0,n-t.filter(j=>j.poste===P[k]).length),0);
-  return Math.round(t.reduce((s,j)=>s+reel(j),0)/11-manque*1.5+(t.length===11?entente()/25:0));
-}
-function calendrier(){
-  let t=CLUBS.map((c,i)=>i);const aller=[];
-  for(let r=0;r<11;r++){
-    aller.push([0,1,2,3,4,5].map(i=>r%2?[t[11-i],t[i]]:[t[i],t[11-i]]));
-    t=[t[0],t[11],...t.slice(1,11)];
-  }
-  return[...aller,...aller.map(j=>j.map(([a,b])=>[b,a]))];
-}
-function saison(){
-  S.journee=0;S.cal=calendrier();CLUBS=LIGUES[S.div];S.coupe=0;S.compte={};S.courbe=[S.budget];
-  S.table=CLUBS.map((c,i)=>({i,pts:0,j:0,bp:0,bc:0}));
-  S.forces=CLUBS.map(()=>55+(3-S.div)*8+alea(18));
-  S.marche=marche();S.libres=libres();S.offre=null;
-  S.effectif.forEach(j=>Object.assign(j,{forme:100,bless:0,susp:0,jaunes:0,buts:0}));
-}
-function nouvelle(){
-  S={an:1,div:3,sponsor:'Sûr',transferts:[],club:'Mon FC',budget:3000000,schema:'4-4-2',style:'Équilibré',billet:20,entr:'Normal',palmares:[],stade:1,centre:1,medic:1,
-    effectif:[...'GGGDDDDDDDDMMMMMMMMAAAAA'].map(p=>joueur(p)),msg:['Bienvenue, coach.']};
-  saison();
-}
-const mercato=()=>S.journee<4||(S.journee>=11&&S.journee<14);
-function buts(att,def){
-  let b=0;const p=Math.min(.35,Math.max(.04,.14+(att-def)*.007));
-  for(let i=0;i<9;i++)if(Math.random()<p)b++;
-  return b;
-}
-function jouer(){
-  const titu=onze();if(titu.length<11){S.msg=['Pas assez de joueurs disponibles : recrute.'];if(mercato())return;}
-  const journal=[];
-  for(const[a,b]of S.cal[S.journee]){
-    const st=STYLES[S.style],att=i=>force(i)+(i?0:st[0]),def=i=>force(i)+(i?0:st[1]);
-    const x=buts(att(a)+3,def(b)),y=buts(att(b),def(a)+3);
-    for(const[i,p,c]of[[a,x,y],[b,y,x]]){const l=S.table[i];l.j++;l.bp+=p;l.bc+=c;l.pts+=p>c?3:p===c?1:0;const k=p>c?'v':p===c?'n':'d';l[k]=(l[k]||0)+1;l.forme=[...(l.forme||[]),k].slice(-5)}
-    if(a&&b)continue;
-    journal.push(`${nom(a)} ${x} - ${y} ${nom(b)}`);
-    const poids=titu.flatMap(j=>Array({G:0,D:1,M:3,A:6}[j.poste]).fill(j));
-    for(let k=0;k<(a?y:x)&&poids.length;k++){const j=pick(poids);j.buts++;journal.push(`⚽ ${j.nom}`)}
-    let recette=150000+(3-S.div)*120000;const gagne=a?y>x:x>y;recette+=S.sponsor==='Sûr'?60000:gagne?200000:0;
-    if(!a){const pub=Math.round(Math.min(S.stade*8000,Math.max(1000,S.stade*4000+6000-(S.billet-20)*350+(force(0)-60)*200)));recette+=pub*S.billet;journal.push(`${pub.toLocaleString('fr-FR')} spectateurs`)}
-    const salaires=S.effectif.reduce((s,j)=>s+j.sal,0);
-    S.budget+=recette-salaires;compta('Recettes des matchs',recette);compta('Salaires',-salaires);journal.push(`Recettes ${euros(recette)}, salaires ${euros(salaires)}`);
-  }
-  S.effectif.forEach(j=>{
-    if(j.bless)j.bless--;if(j.susp)j.susp--;
-    if(!titu.includes(j)){j.forme=Math.min(100,j.forme+25+ENTR[S.entr][0]);return}
-    j.forme=Math.max(40,Math.min(100,j.forme-12+S.medic*2+ENTR[S.entr][0]));
-    if(Math.random()<.05/S.medic){j.bless=1+alea(5);journal.push(`🚑 ${j.nom} blessé ${j.bless} match(s)`)}
-    if(Math.random()<.12&&++j.jaunes%3===0){j.susp=1;journal.push(`🟨 ${j.nom} suspendu`)}
-    if(j.niv<j.pot&&Math.random()<.04*S.centre*ENTR[S.entr][1])j.niv++;
-  });
-  S.msg=journal;S.journee++;offrir();
-  if(S.journee%4===3&&S.coupe>=0){
-    const adv=58+S.coupe*5+alea(12),moi=buts(force(0),adv),eux=buts(adv,force(0)),ok=moi>eux||moi===eux&&Math.random()<.5;
-    journal.push(`🏆 Coupe, tour ${S.coupe+1} : ${ok?'qualifié':'éliminé'} (${moi} à ${eux}${moi===eux?', tirs au but':''})`);
-    if(ok){const g=(S.coupe+1)*150000;S.budget+=g;compta('Coupe',g);if(++S.coupe===5){journal.push('🏆 Tu gagnes la coupe !');S.palmares.push(`Saison ${S.an} : vainqueur de la coupe`);S.coupe=-1}}
-    else S.coupe=-1;
-  }
-  S.courbe.push(S.budget);if(S.offre&&mercato())journal.push('📨 Offre reçue : voir Transferts');
-}
-const nom=i=>i?CLUBS[i]:S.club;
-const classement=()=>[...S.table].sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp);
-const info=t=>S.msg=[t];
-function finSaison(){
-  const rang=classement().findIndex(l=>l.i===0)+1,prime=(13-rang)*150000*(4-S.div);
-  const ok=rang<=objectif(),bonus=ok?1000000:0;
-  S.palmares.push(`Saison ${S.an}, D${S.div} : ${rang===1?'🏆 champion':rang+'e'}`);
-  const ancien=S.div;if(rang<=3&&S.div>1)S.div--;else if(rang>=10&&S.div<3)S.div++;
-  S.budget+=prime+bonus;S.an++;
-  const partis=[];
-  S.effectif=S.effectif.filter(j=>{
-    j.age++;j.contrat--;
-    if(j.age>31)j.niv-=2+alea(2);else if(j.age<25)j.niv=Math.min(j.pot,j.niv+alea(5));
-    if(j.contrat>0&&j.age<37)return true;
-    partis.push(j.nom);return false;
-  });
-  for(let i=0;i<2+S.centre&&S.effectif.length<30;i++){const j=joueur(pick(P),38+S.centre*4,17);j.sal=500;j.contrat=3;S.effectif.push(j)}
-  while(S.effectif.length<18||!S.effectif.some(j=>j.poste==='G'))S.effectif.push(joueur(S.effectif.some(j=>j.poste==='G')?pick(P):'G',45));
-  saison();compta('Primes de fin de saison',prime+bonus);
-  S.msg=[S.div<ancien?`⬆️ Montée en D${S.div} !`:S.div>ancien?`⬇️ Descente en D${S.div}.`:`Tu restes en D${S.div}.`,ok?`Objectif atteint : bonus ${euros(bonus)}.`:'Objectif du président manqué.',`Saison terminée : ${rang}e, prime ${euros(prime)}.`,partis.length?'Départs : '+partis.join(', '):'Aucun départ.','Des jeunes du centre arrivent.'];
-}
-function action(a,n,x){
-  const depart=S.budget;
-  if(a==='jouer')jouer();
-  if(a==='suite')finSaison();
-  if(a==='acheter'&&mercato()){
-    const j=S.marche[n],offre=Math.round(x?valeur(j)*x:j.demande);
-    if(S.effectif.length>=32)alerte='Effectif complet (32) : vends d’abord un joueur.';
-    else if(S.budget>=offre){
-      if(!x||Math.random()<(x<1?.3:x>1?1:.65)){S.budget-=offre;j.contrat=3;S.effectif.push(j);S.marche.splice(n,1);alerte=`${j.nom} signe pour ${euros(offre)}.`;noter(alerte)}
-      else{j.demande=Math.round(valeur(j)*1.15);alerte=`Offre refusée : son club demande ${euros(j.demande)}.`}
-    }
-  }
-  if(a==='libre'&&S.effectif.length<32){const l=S.libres.splice(n,1)[0];l.contrat=2;S.effectif.push(l);alerte=`${l.nom} signe libre.`;noter(alerte)}
-  if(a==='repondre'&&S.offre){
-    const i=S.effectif.findIndex(k=>k.nom===S.offre.nom);
-    if(n&&mercato()&&i>=0&&S.effectif.length>16){S.budget+=S.offre.prix;S.effectif.splice(i,1);noter(`${S.offre.nom} vendu ${euros(S.offre.prix)}`)}
-    S.offre=null;
-  }
-  const j=S.effectif[n];
-  if(a==='vendre'&&mercato()&&S.effectif.length>16){const p=valeur(j)*(.7+Math.random()*.4);S.budget+=p;S.effectif.splice(n,1);info(`${j.nom} vendu ${euros(p)}.`);noter(`${j.nom} vendu ${euros(p)}`);sel=null}
-  if(a==='prolonger'&&S.budget>=j.sal*10){S.budget-=j.sal*10;j.contrat+=2;j.sal=Math.round(Math.max(j.sal*1.15,salaire(j.niv))/100)*100}
-  if(a==='soigner'&&j.bless&&S.budget>=100000){S.budget-=100000;j.bless--}
-  if(a==='preter'&&mercato()&&S.effectif.length<32){const j=S.marche[n],c=Math.round(valeur(j)*.15);if(S.budget>=c){S.budget-=c;j.contrat=1;j.pret=true;S.marche.splice(n,1);S.effectif.push(j);alerte=`${j.nom} arrive en prêt.`;noter(alerte)}}
-  if(a==='avendre')S.effectif[n].avendre=!S.effectif[n].avendre;
-  if(a==='amelio'&&S[n]<5&&S.budget>=S[n]*1500000){S.budget-=S[n]*1500000;S[n]++}
-  if(a!=='jouer'&&a!=='suite')compta({acheter:'Achats',libre:'Achats',preter:'Prêts',vendre:'Ventes',repondre:'Ventes',prolonger:'Prolongations',soigner:'Soins',amelio:'Travaux'}[a]||'Divers',S.budget-depart);
-  sauver();
-}
-function recommencer(){if(!sur){sur=true;afficher();return}sur=false;nouvelle();onglet='Match';sauver()}
-function sauver(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}afficher()}
-function regler(k,v){S[k]=v;sauver()}
-const btn=(t,a,off)=>`<button ${off?'disabled':''} onclick="action(${a})">${t}</button>`;
-const choix=(k,opts)=>`<select onchange="regler('${k}',this.value)">${opts.map(o=>`<option ${S[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
-const fiche=j=>`<span class="note">${j.niv}</span>${j.nom}<br><small>${pays(j)} ${j.poste}, ${j.age} ans (potentiel ${j.pot})</small>`;
-function afficher(){
-  head.innerHTML=`<h1></h1>Saison ${S.an}, budget ${euros(S.budget)}<br>Force de l’équipe : ${force(0)}`;
-  head.firstChild.textContent=S.club;
-  nav.innerHTML=['Match','Équipe','Transferts','Budget','Club','Classement'].map(o=>`<button class="${o===onglet?'on':''}" onclick="onglet='${o}';sel=null;afficher()">${o}</button>`).join('');
-  let h='';
-  if(onglet==='Match'){
-    if(S.journee<NJ){
-      const[a,b]=S.cal[S.journee].find(m=>m.includes(0));
-      h=`<h2>Journée ${S.journee+1} sur ${NJ}</h2><div class="score" style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center"><div><span id="a"></span><br><span class="note">${force(a)}</span></div><div>VS</div><div><span id="b"></span><br><span class="note">${force(b)}</span></div></div><p>${choix('schema',Object.keys(SCHEMAS))} ${choix('style',Object.keys(STYLES))} ${choix('entr',Object.keys(ENTR))}</p><p><small>Objectif : finir dans les ${objectif()} premiers. Entraînement intensif : plus de progrès, plus de fatigue.</small></p><button class="go" onclick="action('jouer')">Jouer le match</button>`;
-    }else h=`<button class="go" onclick="action('suite')">Passer à la saison suivante</button>`;
-    h+=(S.journee?'<p class="score" id="score"></p>':'')+'<p id="journal" style="white-space:pre-line"></p>';
-  }
-  const t=onze();
-  if(onglet==='Équipe'){
-    h=`<p>${choix('schema',Object.keys(SCHEMAS))} Ta formation</p><p class="aide">${sel?`${sel.nom} est choisi. Touche une carte entourée en vert pour l’échanger.`:'1. Touche un joueur.<br>2. Touche une carte entourée en vert pour l’échanger.'}</p><p><small>A = attaquant, M = milieu, D = défenseur, G = gardien.<br>Cartes : or 75 et plus, argent 65 à 74, bronze sous 65.<br>Trait vert : même pays, ton équipe est plus forte.</small></p>`+terrain();
-    const n=S.effectif.indexOf(sel),j=sel;
-    if(n>=0)h+=`<div style="height:220px"></div><div class="fiche">${carte(j,'',true)}<div><b>${j.nom}</b><br><small>${j.age} ans, forme ${j.forme}%, ${j.buts} but(s)<br>${euros(j.sal)}/match, contrat ${j.contrat} an(s)</small><br>${btn('Prolonger ('+euros(j.sal*10)+')',`'prolonger',${n}`,j.pret||S.budget<j.sal*10||j.contrat>3)} ${btn('Vendre',`'vendre',${n}`,j.pret||!mercato()||S.effectif.length<=16)} ${j.bless?btn('Soigner (100 000 €)',`'soigner',${n}`,S.budget<100000):''} <button onclick="sel=null;afficher()">Fermer</button></div></div>`;
-  }
-  if(onglet==='Transferts'){
-    const menu=(v,opts,k)=>`<select onchange="${k}=this.value;afficher()">${opts.map(([val,l])=>`<option value="${val}" ${val==v?'selected':''}>${l}</option>`).join('')}</select>`;
-    const ligne=(j,boutons)=>`<div class="boite"><div class="grille">${carte(j,'',true)}<div style="grid-column:span 3"><b>${j.nom}</b><br><small>${j.age} ans, potentiel ${j.pot}<br>valeur ${euros(valeur(j))}, ${euros(j.sal)}/match</small><br>${boutons}</div></div></div>`;
-    h=`<p class="aide">${mercato()?'🟢 Mercato ouvert':'🔴 Mercato fermé (journées 1 à 4 et 12 à 14)'}<br>Budget : ${euros(S.budget)}</p>`;
-    if(S.offre&&mercato())h+=`<p class="score">📨 ${euros(S.offre.prix)} pour ${S.offre.nom}<br>${btn('Accepter',`'repondre',1`,S.effectif.length<=16)} ${btn('Refuser',`'repondre',0`)}</p>`;
-    h+=`<p>${['Acheter','Libres','Vendre','Historique'].map(v=>`<button class="${v===vue?'on':''}" onclick="vue='${v}';afficher()">${v}</button>`).join(' ')}</p>`;
-    if(vue==='Acheter'){
-      const liste=S.marche.map((j,n)=>[j,n]).filter(([j])=>(filtre==='Tous'||j.poste===filtre)&&(!+maxi||valeur(j)<=+maxi)&&j.nom.toLowerCase().includes(cherche.toLowerCase())).sort(([a],[b])=>tri==='Prix'?valeur(a)-valeur(b):tri==='Potentiel'?b.pot-a.pot:tri==='Âge'?a.age-b.age:b.niv-a.niv);
-      h+=`<p><input id="rech" placeholder="Chercher un nom" onchange="cherche=this.value;afficher()"></p><p>${menu(filtre,['Tous',...P].map(v=>[v,v]),'filtre')} ${menu(tri,['Note','Potentiel','Prix','Âge'].map(v=>[v,'Tri : '+v]),'tri')} ${menu(maxi,[[0,'Tout prix'],[500000,'≤ 500 000 €'],[1000000,'≤ 1 M€'],[2000000,'≤ 2 M€'],[5000000,'≤ 5 M€']],'maxi')}</p>`+liste.map(([j,n])=>ligne(j,[[.85,'Offre basse'],[1,'Prix juste'],[1.25,'Forcer']].map(([x,l])=>btn(l,`'acheter',${n},${x}`,!mercato()||S.budget<valeur(j)*x)).join(' ')+' '+btn('Prêt '+euros(valeur(j)*.15),`'preter',${n}`,!mercato()||S.budget<valeur(j)*.15)+(j.demande?' '+btn('Payer '+euros(j.demande),`'acheter',${n},0`,!mercato()||S.budget<j.demande):''))).join('');
-    }
-    if(vue==='Libres')h+='<p><small>Sans indemnité, mais salaire élevé.</small></p>'+S.libres.map((j,n)=>ligne(j,btn('Recruter',`'libre',${n}`,S.effectif.length>=32))).join('');
-    if(vue==='Vendre')h+='<p><small>Mets un joueur en vente pour recevoir plus d’offres après les matchs.</small></p>'+S.effectif.map((j,n)=>j.pret?'':ligne(j,btn(j.avendre?'✅ En vente (retirer)':'Mettre en vente',`'avendre',${n}`)+' '+btn('Vendre tout de suite',`'vendre',${n}`,!mercato()||S.effectif.length<=16))).join('');
-    if(vue==='Historique')h+='<p class="boite">'+(S.transferts.join('<br>')||'Aucun transfert.')+'</p>';
-  }
-  if(onglet==='Budget'){
-    const c=S.courbe,haut=Math.max(...c,1),bas=Math.min(...c,0),lignes=Object.entries(S.compte).sort((a,b)=>b[1]-a[1]);
-    const plus=lignes.reduce((t,[,v])=>t+Math.max(0,v),0),moins=lignes.reduce((t,[,v])=>t+Math.min(0,v),0),max=Math.max(1,...lignes.map(([,v])=>Math.abs(v)));
-    const masse=S.effectif.reduce((t,j)=>t+j.sal,0),tuile=(t,v)=>`<div>${t}<b>${v}</b></div>`,court=v=>(v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:2})+' M€';
-    h=`<p class="score">💰 ${euros(S.budget)}</p><div class="tuiles">${tuile('Entrées',court(plus))}${tuile('Dépenses',court(-moins))}${tuile('Solde',(plus+moins>0?'+':'')+court(plus+moins))}</div>`;
-    if(S.budget<masse*3)h+='<p class="aide">⚠️ Attention : il te reste moins de 3 matchs de salaires. Vends un joueur ou change de sponsor.</p>';
-    h+=`<div class="boite">Évolution cette saison<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:110px"><polygon fill="#d9a40033" points="0,40 ${c.map((v,i)=>`${i*100/Math.max(1,c.length-1)},${38-36*(v-bas)/(haut-bas||1)}`).join(' ')} ${c.length>1?100:0},40"/></svg><small>Départ : ${euros(c[0])}. Plus haut : ${euros(Math.max(...c))}.</small></div><h2>Où va ton argent</h2><div class="boite">`+(lignes.map(([k,v])=>`${k} : <b>${euros(v)}</b><div class="barre"><i style="width:${Math.abs(v)/max*100}%;background:${v>0?'#2fa35a':'#d6453c'}"></i></div>`).join('')||'Joue un match pour voir le détail.')+`</div><h2>Salaires</h2><div class="boite"><b>${euros(masse)}</b> par match<br><small>Les 5 plus gros :</small><br>${[...S.effectif].sort((a,b)=>b.sal-a.sal).slice(0,5).map(j=>`${j.nom} (${j.niv}) : ${euros(j.sal)}`).join('<br>')}</div><h2>Sponsor</h2><div class="boite">${choix('sponsor',Object.keys(SPONSORS))}<br>${SPONSORS[S.sponsor]}</div>`;
-  }
-  if(onglet==='Club')h=`<h2>Nom du club</h2><input id="nc" maxlength="24" onchange="regler('club',this.value.trim()||'Mon FC')"><h2>Prix du billet : ${S.billet} €</h2><input type="range" min="5" max="50" value="${S.billet}" onchange="regler('billet',+this.value)"><h2>Installations</h2>`+[['stade','Stade'],['centre','Formation des jeunes'],['medic','Staff médical']].map(([k,l])=>`<p>${l} : niveau ${S[k]} sur 5<br>${S[k]<5?btn('Améliorer pour '+euros(S[k]*1500000),`'amelio','${k}'`,S.budget<S[k]*1500000):''}</p>`).join('');
-  if(onglet==='Classement'){
-    const tri=classement(),rang=tri.findIndex(l=>!l.i)+1,moi=tri[rang-1];
-    h=`<div class="tuiles"><div>Ta place<b>${rang}e en D${S.div}</b></div><div>Points<b>${moi.pts}</b></div><div>Coupe<b>${S.coupe<0?'Terminée':'Tour '+(S.coupe+1)+'/5'}</b></div></div><table class="rang"><tr><th>#</th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr>`+tri.map((l,k)=>`<tr class="${l.i?'':'me'} ${k<3&&S.div>1?'monte':k>8&&S.div<3?'descend':''}"><td>${k+1}</td><td><span data-club="${l.i}"></span><br>${(l.forme||[]).map(f=>`<i class="${f}"></i>`).join('')}</td><td>${l.j}</td><td>${l.v||0}</td><td>${l.n||0}</td><td>${l.d||0}</td><td>${l.bp-l.bc}</td><td><b>${l.pts}</b></td></tr>`).join('')+`</table><p><small>Vert : montée. Rouge : descente. Les points sous chaque club montrent ses 5 derniers matchs.</small></p><h2>Meilleurs buteurs du club</h2>`+grille([...S.effectif].sort((a,b)=>b.buts-a.buts).slice(0,4).map(j=>`<div>${carte(j,'')}<p style="text-align:center">⚽ ${j.buts}</p></div>`))+'<h2>Palmarès</h2><p class="boite">'+(S.palmares.slice().reverse().join('<br>')||'Aucune saison terminée.')+'</p><button onclick="recommencer()">'+(sur?'Confirmer : tout effacer':'Nouvelle partie')+'</button>';
-  }
-  document.body.dataset.o=onglet;
-  view.innerHTML=(alerte?`<p class="score">${alerte}</p>`:'')+h;alerte='';
-  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
-  if(onglet==='Match'){const sc=S.journee&&/ \d+ - \d+ /.test(S.msg[0]);set('score',sc?S.msg[0]:'📋');set('journal',S.msg.slice(sc?1:0).join('\n'));if(S.journee<NJ){const[a,b]=S.cal[S.journee].find(m=>m.includes(0));set('a',nom(a));set('b',nom(b))}}
-  const rc=document.getElementById('rech');if(rc)rc.value=cherche;
-  if(onglet==='Classement')view.querySelectorAll('[data-club]').forEach(e=>e.textContent=nom(+e.dataset.club));
-  const nc=document.getElementById('nc');if(nc)nc.value=S.club;
-}
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.effectif)nouvelle();
-S.div=S.div||3;S.sponsor=S.sponsor||'Sûr';S.compte=S.compte||{};S.courbe=S.courbe||[S.budget];S.coupe=S.coupe||0;CLUBS=LIGUES[S.div];
-S.entr=S.entr||'Normal';S.transferts=S.transferts||[];S.libres=S.libres||libres();S.palmares=S.palmares||[];
-afficher();
-</script>
-<div id="direct" hidden style="position:fixed;inset:0;z-index:20;background:#0e1a13;color:#fff;padding:12px;text-align:center;overflow:auto">
-<h2 id="dscore"></h2><p id="dmin"></p>
-<canvas id="dc" width="360" height="520" style="max-width:100%;max-height:62vh;border-radius:10px"></canvas>
-<p id="dtxt" style="min-height:3em"></p><div id="dstats" style="max-width:360px;margin:0 auto 10px;font-size:13px"></div><button id="dvit">Vitesse x1</button> <button id="dbtn"></button>
-</div>
-<script>
-// Match en direct : le résultat est déjà calculé, l’animation le rejoue
-function direct(){
-  const $=id=>document.getElementById(id),[a,b]=S.cal[S.journee-1].find(m=>m.includes(0));
-  const res=S.msg.find(t=>/ \d+ - \d+ /.test(t)).match(/ (\d+) - (\d+) /),fin=[+res[1],+res[2]];
-  const noms=S.msg.filter(t=>t.startsWith('⚽')).map(t=>t.slice(2));
-  const buts=fin.flatMap((n,e)=>Array.from({length:n},()=>({e,m:2+Math.random()*87}))).sort((x,y)=>x.m-y.m);
-  buts.forEach(g=>g.qui=(g.e===0)===(a===0)?noms.shift():'');
-  const buts_=buts.map(g=>g.qui).filter(Boolean);
-  const places=[[.5,.04],[.15,.2],[.38,.18],[.62,.18],[.85,.2],[.15,.44],[.38,.4],[.62,.4],[.85,.44],[.35,.66],[.65,.66]];
-  // l’équipe à domicile (0) attaque vers le haut
-  const js=[0,1].flatMap(e=>places.map(([x,y])=>{const by=e?y:1-y;return{e,bx:x*360,by:by*520,x:x*360,y:by*520}}));
-  const c=$('dc').getContext('2d'),ballon={x:180,y:260};
-  let min=0,vit=1,mitemps=false,flash=0,poss=[1,1],score=[0,0],cible=js[9],pause=0,avant=null,fini=false;
-  $('direct').hidden=false;$('direct').scrollTop=0;$('dstats').innerHTML='';
-  $('dvit').textContent='Vitesse x1';$('dvit').onclick=()=>{vit=vit===4?1:vit*2;$('dvit').textContent='Vitesse x'+vit};
-  // occasions et fautes d’habillage, plus nombreuses pour l’équipe la plus forte
-  const tirs=[0,0],cadres=[0,0],fautes=[0,0],part=force(a)/(force(a)+force(b));
-  const faits=Array.from({length:14},()=>({m:3+Math.random()*85,e:Math.random()<part?0:1,t:Math.floor(Math.random()*4)})).sort((x,y)=>x.m-y.m);
-  const TXT=['Frappe à côté pour','Arrêt du gardien ! Belle occasion de','Faute de','Corner pour'];
-  const stats=()=>{const p=Math.round(poss[0]/(poss[0]+poss[1])*100);$('dstats').innerHTML=[['Possession',p+' %',100-p+' %'],['Tirs',...tirs],['Cadrés',...cadres],['Fautes',...fautes]].map(([l,x,y])=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #fff3"><b>${x}</b><span>${l}</span><b>${y}</b></div>`).join('')};$('dtxt').textContent='Coup d’envoi !';$('dbtn').textContent='Passer à la fin';
-  $('dbtn').onclick=()=>{if(fini){$('direct').hidden=true;return}min=90;buts.forEach(g=>{tirs[g.e]++;cadres[g.e]++});score=[...fin];buts.length=0;faits.length=0;pause=0;mitemps=true};
-  function image(t){
-    const dt=Math.min(.05,(t-(avant||t))/1000)*vit;avant=t;flash=Math.max(0,flash-dt);
-    if(pause>0){pause-=dt;if(pause<=0){ballon.x=180;ballon.y=260;cible=js[Math.random()<.5?9:20]}}
-    else min=Math.min(90,min+dt*2);
-    poss[cible.e]+=dt;
-    if(!mitemps&&min>=45){mitemps=true;pause=3;$('dtxt').textContent='⏸️ Mi-temps'}
-    const f=faits[0];
-    if(f&&min>=f.m&&pause<=0){faits.shift();if(f.t<2)tirs[f.e]++;if(f.t===1)cadres[f.e]++;if(f.t===2)fautes[f.e]++;$('dtxt').textContent=`${Math.ceil(f.m)}’ ${TXT[f.t]} ${nom(f.e?b:a)}`;if(f.t<2)cible=js[(1-f.e)*11]}
-    const g=buts[0];
-    if(g&&min>=g.m){buts.shift();score[g.e]++;tirs[g.e]++;cadres[g.e]++;flash=1.8;pause=2.2;ballon.x=180;ballon.y=g.e?512:8;$('dtxt').textContent=`⚽ BUT pour ${nom(g.e?b:a)} ! ${g.qui||''} (${Math.ceil(g.m)}’)`}
-    else if(pause<=0){
-      const dx=cible.x-ballon.x,dy=cible.y-ballon.y,d=Math.hypot(dx,dy),pas=230*dt;
-      if(d<=pas){const e=Math.random()<.75?cible.e:1-cible.e;const choix=js.filter(j=>j.e===e&&j!==cible&&Math.hypot(j.x-cible.x,j.y-cible.y)<200);cible=choix[Math.floor(Math.random()*choix.length)]||js[e*11+6]}
-      else{ballon.x+=dx/d*pas;ballon.y+=dy/d*pas}
-    }
-    for(let i=0;i<7;i++){c.fillStyle=i%2?'#17703f':'#14633a';c.fillRect(0,i*520/7,360,520/7+1)}
-    c.strokeStyle='#fff9';c.lineWidth=2;c.strokeRect(8,8,344,504);c.strokeRect(90,8,180,70);c.strokeRect(90,442,180,70);
-    c.beginPath();c.moveTo(8,260);c.lineTo(352,260);c.moveTo(225,260);c.arc(180,260,45,0,7);c.stroke();
-    js.forEach((j,i)=>{
-      const tient=j===cible,gardien=i%11===0;
-      const tx=j.bx+(ballon.x-j.bx)*(tient?.9:.15)+Math.sin(t/500+i)*9;
-      const ty=j.by+(ballon.y-260)*(gardien?.06:.45)+(tient?(ballon.y-j.by)*.6:0);
-      j.x+=(tx-j.x)*dt*3;j.y+=(Math.max(14,Math.min(506,ty))-j.y)*dt*3;
-      c.fillStyle=gardien?'#222':j.e?'#e8453c':'#3c7be8';c.beginPath();c.arc(j.x,j.y,8,0,7);c.fill();c.stroke();
-    });
-    c.fillStyle='#fff';c.beginPath();c.arc(ballon.x,ballon.y,5,0,7);c.fill();
-    c.font='bold 9px system-ui';c.textAlign='center';js.forEach((j,i)=>c.fillText(i%11+1,j.x,j.y+3));
-    if(flash>0){c.fillStyle='#000a';c.fillRect(0,215,360,90);c.fillStyle='#f2c230';c.font='bold 52px system-ui';c.fillText('BUT !',180,278)}
-    stats();
-    $('dscore').textContent=`${nom(a)} ${score[0]} - ${score[1]} ${nom(b)}`;
-    $('dmin').textContent=`${Math.floor(min)}’   🔵 ${nom(a)}   🔴 ${nom(b)}`;
-    if(min>=90&&!buts.length&&pause<=0){fini=true;const moi=a===0?0:1,d=score[moi]-score[1-moi];$('dtxt').textContent=`Coup de sifflet final ! ${d>0?'🎉 Victoire':d<0?'Défaite':'Match nul'}${buts_.length?', homme du match : '+buts_[0]:''}`;$('dbtn').textContent='Fermer';return}
-    requestAnimationFrame(image);
-  }
-  requestAnimationFrame(image);
-}
-const actionSimple=action;
-action=(type,n,x)=>{const avant=S.journee;actionSimple(type,n,x);if(type==='jouer'&&S.journee>avant)direct()};
-</script>
-</body>
-</html>
+"use strict";
+const KEY="manager-foot-v2-save";
+const FIRST=["Léo","Hugo","Sami","Noah","Adam","Enzo","Yanis","Tom","Milo","Ilyes","Nathan","Rayan","Lucas","Mathis","Kenji","Diego","Marco","Idris","Théo","Malo","Nolan","Amir"];
+const LAST=["Martel","Diallo","Vasseur","Moreno","Kacem","Lenoir","Brunet","Silva","Perrin","Haddad","Keller","Rossi","Traoré","Fabre","Novak","Santos","Maillard","Benali","Costa","Roussel","Ndiaye","Lambert"];
+const POS=["G","D","M","A"],ROLE={G:"Gardiens",D:"Défenseurs",M:"Milieux",A:"Attaquants"};
+const FORMATIONS={"4-4-2":[1,4,4,2],"4-3-3":[1,4,3,3],"3-5-2":[1,3,5,2],"5-3-2":[1,5,3,2]};
+const LEAGUES={3:["Mon FC","Olympique Riviera","AS des Monts","Racing du Port","Étoile Sud","FC Granit","US Vallée","Sporting Nord","Stade des Plaines","AC Lumière","Entente Ouest","Real Colline"],2:["Mon FC","FC Atlantique","AS Volcan","Olympique des Dunes","US Forteresse","Racing Boréal","SC Mistral","Étoile du Canal","Athletic Riviera","FC Horizon","AS Corniche","Union Plateau"],1:["Mon FC","Royal Capitale","Inter Azur","Dynamo Nord","Atlas FC","Olympique Phénix","Real Océan","AC Titan","Sporting Comète","FC Impérial","Juventa Sud","Borussia Lac"]};
+const $=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],money=n=>Math.round(n).toLocaleString("fr-FR")+" €";
+let state,tab="Match",sub="Acheter",selected=null,notice="";
+function player(pos,base=50,age=17+rand(18)){let level=base+rand(22);return{name:pick(FIRST)+" "+pick(LAST),pos,age,level,potential:Math.min(94,level+(age<24?5+rand(18):0)),form:100,injury:0,suspension:0,yellow:0,goals:0,contract:1+rand(4),salary:salary(level),forSale:false};}
+function salary(n){return Math.round(((n-40)**2*12/100+5)*100);}
+function value(p){return Math.round((Math.max(5,p.level-40)**2*1500+(p.potential-p.level)*15000)*(p.age>30?.5:1)/1000)*1000;}
+function newGame(){state={season:1,division:3,club:"Mon FC",budget:3000000,formation:"4-4-2",style:"Équilibré",training:"Normal",sponsor:"Sûr",ticket:20,stadium:1,academy:1,medical:1,players:[..."GGGDDDDDDDDMMMMMMMMAAAAA"].map(x=>player(x)),table:[],round:0,calendar:[],market:[],free:[],messages:["Bienvenue, coach !"],history:[],accounts:{},curve:[],honours:[],cup:0,offer:null};startSeason();}
+function startSeason(){let clubs=LEAGUES[state.division];state.calendar=calendar();state.table=clubs.map((name,i)=>({i,name,points:0,played:0,w:0,d:0,l:0,gf:0,ga:0,form:[]}));state.round=0;state.cup=0;state.market=Array.from({length:32},(_,i)=>player(POS[i%4],48+(3-state.division)*7+rand(18))).sort((a,b)=>b.level-a.level);state.free=Array.from({length:8},(_,i)=>{let p=player(POS[i%4],45+rand(12),24+rand(12));p.salary=Math.round(p.salary*1.6/100)*100;return p;});state.offer=null;state.accounts={};state.curve=[state.budget];}
+function calendar(){let t=Array.from({length:12},(_,i)=>i),first=[];for(let r=0;r<11;r++){first.push(Array.from({length:6},(_,i)=>r%2?[t[11-i],t[i]]:[t[i],t[11-i]]));t=[t[0],t[11],...t.slice(1,11)];}return first.concat(first.map(day=>day.map(([a,b])=>[b,a])));}
+const windowOpen=()=>state.round<4||(state.round>=11&&state.round<14);
+function available(p){return !p.injury&&!p.suspension;}
+function real(p){return p.level*(.85+p.form*.0015);}
+function lineup(){let out=[];FORMATIONS[state.formation].forEach((n,i)=>out.push(...state.players.filter(p=>p.pos===POS[i]&&available(p)).sort((a,b)=>(b.starting||0)-(a.starting||0)||real(b)-real(a)).slice(0,n)));let rest=state.players.filter(p=>available(p)&&!out.includes(p)).sort((a,b)=>real(b)-real(a));while(out.length<11&&rest.length)out.push(rest.shift());return out;}
+function teamPower(){let eleven=lineup();return Math.round(eleven.reduce((s,p)=>s+real(p),0)/11+(eleven.length===11?chemistry()/25:0));}
+function chemistry(){let l=formationPlayers(),pairs=[];l.forEach((row,i)=>row.forEach((p,k)=>{if(row[k+1])pairs.push([p,row[k+1]]);if(l[i+1]?.length)pairs.push([p,l[i+1].reduce((a,b)=>Math.abs(b.x-p.x)<Math.abs(a.x-p.x)?b:a).p]);}));return pairs.length?Math.round(pairs.filter(([a,b])=>nationality(a)===nationality(b)).length/pairs.length*100):0;}
+function nationality(p){return ["🇫🇷","🇧🇷","🇪🇸","🇸🇳","🇮🇹"][(p.name.length*7+p.level)%5];}
+function formationPlayers(){let t=lineup(),rows=FORMATIONS[state.formation].map((n,i)=>({pos:POS[i],items:t.filter(p=>p.pos===POS[i]).slice(0,n)}));let rest=t.filter(p=>!rows.some(r=>r.items.includes(p)));rows.forEach(r=>{while(r.items.length<FORMATIONS[state.formation][rows.indexOf(r)]&&rest.length)r.items.push(rest.shift());});return rows.map((r,i)=>r.items.map((p,k)=>({p,x:(k+.5)/r.items.length*100,y:[83,61,37,14][i]})));}
+function logAccount(label,amount){if(amount)state.accounts[label]=(state.accounts[label]||0)+amount;}
+function clubName(i){return i===0?state.club:LEAGUES[state.division][i];}
+function scoreGoals(attack,defence){let n=0,prob=Math.max(.04,Math.min(.35,.14+(attack-defence)*.007));for(let i=0;i<9;i++)if(Math.random()<prob)n++;return n;}
+function playMatch(){let team=lineup();if(team.length<11){notice="Il faut 11 joueurs disponibles pour jouer. Recrute ou attends le retour des blessés.";return;}let games=state.calendar[state.round];if(!games){notice="Calendrier indisponible : la saison va être réinitialisée proprement.";return;}
+let report=[],style=state.style==="Offensif"?[4,-4]:state.style==="Défensif"?[-4,4]:[0,0];
+for(let [a,b] of games){let power=i=>i===0?teamPower():state.table[i].power;let x=scoreGoals(power(a)+3+(a===0?style[0]:0),power(b)+(b===0?style[1]:0)),y=scoreGoals(power(b)+(b===0?style[0]:0),power(a)+3+(a===0?style[1]:0));
+for(let [i,g,c] of [[a,x,y],[b,y,x]]){let t=state.table[i];t.played++;t.gf+=g;t.ga+=c;t.points+=g>c?3:g===c?1:0;if(g>c)t.w++;else if(g===c)t.d++;else t.l++;t.form.push(g>c?"V":g===c?"N":"D");t.form=t.form.slice(-5);}
+if(a===0||b===0){let mine=a===0?x:y,opp=a===0?y:x;report.push(`${clubName(a)} ${x} - ${y} ${clubName(b)}`);let weights=team.flatMap(p=>Array({G:0,D:1,M:3,A:6}[p.pos]).fill(p));for(let z=0;z<mine;z++)if(weights.length)pick(weights).goals++;let revenue=150000+(3-state.division)*120000+(state.sponsor==="Sûr"?60000:mine>opp?200000:0);let crowd=Math.max(1000,Math.round(state.stadium*5500+5000-(state.ticket-20)*250));revenue+=crowd*state.ticket;let wages=state.players.reduce((s,p)=>s+p.salary,0);state.budget+=revenue-wages;logAccount("Recettes",revenue);logAccount("Salaires",-wages);report.push(`${crowd.toLocaleString("fr-FR")} spectateurs · Recettes ${money(revenue)} · salaires ${money(wages)}`);}}
+state.players.forEach(p=>{if(p.injury)p.injury--;if(p.suspension)p.suspension--;if(!team.includes(p)){p.form=Math.min(100,p.form+20);return;}p.form=Math.max(40,Math.min(100,p.form-10+state.medical*2+(state.training==="Repos"?8:state.training==="Intensif"?-7:0)));if(Math.random()<.04/state.medical){p.injury=1+rand(4);report.push("🚑 "+p.name+" est blessé.");}if(Math.random()<.1&&++p.yellow%3===0){p.suspension=1;report.push("🟨 "+p.name+" est suspendu.");}if(p.level<p.potential&&Math.random()<(state.training==="Intensif"?.10:.04)*state.academy)p.level++;});
+state.messages=report;state.round++;if(state.round%4===3&&state.cup>=0){let opponent=58+state.cup*5+rand(12),mine=scoreGoals(teamPower(),opponent),other=scoreGoals(opponent,teamPower()),win=mine>other||(mine===other&&Math.random()<.5);report.push(`🏆 Coupe : ${win?"qualification":"élimination"} (${mine}-${other}).`);if(win){state.budget+=(state.cup+1)*150000;logAccount("Coupe",(state.cup+1)*150000);if(++state.cup===5){state.honours.push("Saison "+state.season+" : vainqueur de la coupe");state.cup=-1;}}else state.cup=-1;}
+state.curve.push(state.budget);state.messages=report;if(!state.offer&&windowOpen()&&Math.random()<.2){let p=pick(state.players.filter(x=>x.forSale)||state.players);state.offer={name:p.name,price:Math.round(value(p)*1.15)};}save();}
+function ranking(){return [...state.table].sort((a,b)=>b.points-a.points||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);}
+function endSeason(){let rank=ranking().findIndex(x=>x.i===0)+1,old=state.division,bonus=rank<=3?1000000:0,prize=(13-rank)*150000*(4-state.division);state.honours.push(`Saison ${state.season}, D${state.division} : ${rank===1?"champion":rank+"e"}`);if(rank<=3&&state.division>1)state.division--;else if(rank>=10&&state.division<3)state.division++;state.budget+=bonus+prize;logAccount("Primes de saison",bonus+prize);state.season++;let departures=[];state.players=state.players.filter(p=>{p.age++;p.contract--;if(p.age>31)p.level-=1+rand(2);else if(p.age<25)p.level=Math.min(p.potential,p.level+rand(4));if(p.contract>0&&p.age<37)return true;departures.push(p.name);return false;});for(let i=0;i<2+state.academy&&state.players.length<30;i++){let p=player(pick(POS),40+state.academy*4,17);p.salary=500;p.contract=3;state.players.push(p);}while(state.players.length<18||!state.players.some(p=>p.pos==="G"))state.players.push(player(state.players.some(p=>p.pos==="G")?pick(POS):"G",45));startSeason();state.messages=[state.division<old?`⬆️ Promotion en division ${state.division}.`:state.division>old?`⬇️ Relégation en division ${state.division}.`:"Tu conserves ta division.",`Classement final : ${rank}e · Prime : ${money(prize+bonus)}.`,departures.length?"Départs : "+departures.join(", "):"Aucun départ.","Le nouveau calendrier est prêt."];save();}
+function action(type,index,arg){let p=state.players[index];switch(type){
+case"play":playMatch();return;
+case"next":if(state.round>=22)endSeason();break;
+case"buy":{let q=state.market[index];if(!windowOpen()||!q)return;let cost=Math.round(value(q)*arg);if(state.players.length>=32)notice="Effectif complet.";else if(state.budget<cost)notice="Budget insuffisant.";else{state.budget-=cost;q.contract=3;state.players.push(q);state.market.splice(index,1);notice=q.name+" signe pour "+money(cost);logAccount("Transferts",-cost);}break;}
+case"free":{let q=state.free[index];if(!windowOpen()||!q||state.players.length>=32)return;if(state.budget<0)notice="Budget insuffisant.";else{state.players.push(q);state.free.splice(index,1);q.contract=2;notice=q.name+" rejoint le club."; }break;}
+case"sell":if(p&&windowOpen()&&state.players.length>16&&!p.loan){let v=Math.round(value(p)*(.7+Math.random()*.4));state.budget+=v;logAccount("Ventes",v);notice=p.name+" vendu "+money(v);state.players.splice(index,1);selected=null;}break;
+case"forSale":if(p)p.forSale=!p.forSale;break;
+case"renew":if(p&&state.budget>=p.salary*10){state.budget-=p.salary*10;logAccount("Prolongations",-p.salary*10);p.contract+=2;p.salary=Math.round(Math.max(p.salary*1.15,salary(p.level))/100)*100;}break;
+case"heal":if(p?.injury&&state.budget>=100000){state.budget-=100000;logAccount("Soins",-100000);p.injury=0;}break;
+case"upgrade":{let k=arg,cost=state[k]*1500000;if(state[k]<5&&state.budget>=cost){state.budget-=cost;logAccount("Installations",-cost);state[k]++;}break;}
+case"offer":if(state.offer){let i=state.players.findIndex(x=>x.name===state.offer.name);if(arg&&i>=0&&state.players.length>16){state.budget+=state.offer.price;logAccount("Ventes",state.offer.price);state.players.splice(i,1);notice="Offre acceptée."; }state.offer=null;}break;
+}save();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}render();}
+function card(p,index=-1){let status=p.injury?"🚑":p.suspension?"🟨":"";return `<div class="player"><div class="row"><b>${p.name}</b><span class="tag">${p.level} · ${p.pos}</span></div><small>${p.age} ans · Potentiel ${p.potential} · Forme ${p.form}% ${status}</small><div class="bar"><i style="width:${p.form}%"></i></div><small>${money(p.salary)}/match · Contrat ${p.contract} an(s) · ${p.goals} but(s)</small>${index>=0?`<div class="row"><button onclick="action('renew',${index})" ${state.budget<p.salary*10?"disabled":""}>Prolonger</button><button onclick="action('sell',${index})" ${!windowOpen()||state.players.length<=16?"disabled":""}>Vendre</button>${p.injury?`<button onclick="action('heal',${index})">Soigner</button>`:""}<button onclick="action('forSale',${index})">${p.forSale?"Retirer vente":"Mettre en vente"}</button></div>`:""}</div>`;}
+function pitch(){let rows=formationPlayers();return `<h2>Terrain · Entente ${chemistry()}%</h2><div class="pitch">${rows.flat().map(({p,x,y})=>`<div class="pcard" style="left:${x}%;top:${y}%" onclick="choosePlayer('${p.name.replace(/'/g,"")}')"><b>${p.level}</b>${p.pos}<span>${p.name.split(" ").slice(-1)[0]}</span></div>`).join("")}</div><p class="muted">Les titulaires sont choisis automatiquement selon la formation et leur forme. Les joueurs blessés ou suspendus sont indisponibles.</p>`;}
+function choosePlayer(name){let p=state.players.find(x=>x.name===name);if(!p)return;let i=state.players.indexOf(p);let msg=prompt("Joueur : "+p.name+"\\nTape son numéro dans l'effectif pour le sélectionner (1 à "+state.players.length+").");if(msg===null)return;let j=state.players[Number(msg)-1];if(j&&j.pos===p.pos){let a=lineup().includes(p),b=lineup().includes(j);if(a!==b){p.starting=b?1:0;j.starting=a?1:0;save();}}}
+function render(){if(!state)return;$("clubTitle").textContent=state.club;$("topInfo").textContent=`Saison ${state.season} · Division ${state.division} · Budget ${money(state.budget)} · Force ${teamPower()}`;$("nav").innerHTML=["Match","Équipe","Transferts","Budget","Club","Classement"].map(x=>`<button class="${tab===x?"active":""}" onclick="tab='${x}';render()">${x}</button>`).join("");let h="";
+if(tab==="Match"){let fixture=state.calendar[state.round]?.find(x=>x.includes(0));h=state.round<22?`<h2>Journée ${state.round+1}/22</h2><div class="bigscore">${clubName(fixture[0])} <small>VS</small> ${clubName(fixture[1])}</div><div class="panel row"><label>Formation <select onchange="state.formation=this.value;save()">${Object.keys(FORMATIONS).map(x=>`<option ${state.formation===x?"selected":""}>${x}</option>`)}</select></label><label>Style <select onchange="state.style=this.value;save()">${["Défensif","Équilibré","Offensif"].map(x=>`<option ${state.style===x?"selected":""}>${x}</option>`)}</select></label><label>Entraînement <select onchange="state.training=this.value;save()">${["Repos","Normal","Intensif"].map(x=>`<option ${state.training===x?"selected":""}>${x}</option>`)}</select></label></div><p class="notice">Objectif : terminer dans les 3 premiers. Le repos améliore la récupération ; l'intensif favorise la progression mais fatigue.</p><button class="primary" style="width:100%" onclick="action('play')">JOUER LE MATCH</button>`:`<h2>Saison terminée</h2><button class="primary" onclick="action('next')">Passer à la saison suivante</button>`;h+=`<h2>Dernier match / actualités</h2><div class="panel history">${state.messages.join("\\n")}</div>`;}
+if(tab==="Équipe"){h=`<div class="row"><h2>Effectif (${state.players.length}/32)</h2><select onchange="state.formation=this.value;save()">${Object.keys(FORMATIONS).map(x=>`<option ${state.formation===x?"selected":""}>${x}</option>`)}</select></div>${pitch()}<h2>Joueurs</h2><div class="list">${state.players.map((p,i)=>card(p,i)).join("")}</div>`;}
+if(tab==="Transferts"){h=`<div class="notice">${windowOpen()?"🟢 Mercato ouvert":"🔴 Mercato fermé — ouvert en début de saison et à la mi-saison."}<br>Budget : ${money(state.budget)}</div><div class="row">${["Acheter","Libres","Vendre"].map(x=>`<button class="${sub===x?"active":""}" onclick="sub='${x}';render()">${x}</button>`).join("")}</div>`;if(state.offer&&windowOpen())h+=`<div class="panel">Offre de ${money(state.offer.price)} pour ${state.offer.name}<button onclick="action('offer',0,true)">Accepter</button><button onclick="action('offer',0,false)">Refuser</button></div>`;if(sub==="Acheter")h+=`<div class="list">${state.market.map((p,i)=>`<div class="player"><b>${p.name}</b> <span class="tag">${p.level} ${p.pos}</span><br><small>${p.age} ans · Potentiel ${p.potential} · Valeur ${money(value(p))} · Salaire ${money(p.salary)}</small><div class="row"><button onclick="action('buy',${i},.85)" ${!windowOpen()||state.budget<value(p)*.85?"disabled":""}>Offre basse</button><button onclick="action('buy',${i},1)" ${!windowOpen()||state.budget<value(p)?"disabled":""}>Prix juste</button></div></div>`).join("")}</div>`;if(sub==="Libres")h+=`<div class="list">${state.free.map((p,i)=>`<div class="player"><b>${p.name}</b> · ${p.level} ${p.pos}<br><small>${p.age} ans · ${money(p.salary)}/match</small><button onclick="action('free',${i})" ${!windowOpen()||state.players.length>=32?"disabled":""}>Recruter gratuitement</button></div>`).join("")}</div>`;if(sub==="Vendre")h+=`<div class="list">${state.players.map((p,i)=>`<div class="player"><b>${p.name}</b> · ${p.level} ${p.pos}<br><small>${money(value(p))} · ${p.forSale?"En vente":"Pas en vente"}</small><button onclick="action('forSale',${i})">${p.forSale?"Retirer de la liste":"Mettre en vente"}</button><button onclick="action('sell',${i})" ${!windowOpen()||state.players.length<=16?"disabled":""}>Vendre maintenant</button></div>`).join("")}</div>`;}
+if(tab==="Budget"){let rows=Object.entries(state.accounts),plus=rows.reduce((s,[k,v])=>s+Math.max(0,v),0),minus=rows.reduce((s,[k,v])=>s+Math.min(0,v),0),wages=state.players.reduce((s,p)=>s+p.salary,0);h=`<div class="bigscore">💰 ${money(state.budget)}</div><div class="tiles"><div class="tile">Entrées<b>${money(plus)}</b></div><div class="tile">Dépenses<b>${money(-minus)}</b></div><div class="tile">Solde<b>${money(plus+minus)}</b></div></div><h2>Comptabilité</h2><div class="panel">${rows.length?rows.map(([k,v])=>`<div class="row"><span>${k}</span><b>${money(v)}</b></div>`).join(""):"Aucune opération enregistrée."}</div><h2>Masse salariale</h2><div class="panel">${money(wages)} par match</div><h2>Sponsor</h2><div class="panel"><select onchange="state.sponsor=this.value;save()"><option ${state.sponsor==="Sûr"?"selected":""}>Sûr</option><option ${state.sponsor==="Ambitieux"?"selected":""}>Ambitieux</option></select><p class="muted">Sûr : prime fixe par match. Ambitieux : prime plus élevée en cas de victoire.</p></div>`;}
+if(tab==="Club"){h=`<h2>Identité du club</h2><div class="panel"><input id="clubName" maxlength="24" value="${state.club.replace(/"/g,"&quot;")}"><button onclick="state.club=$('clubName').value.trim()||'Mon FC';save()">Modifier le nom</button></div><h2>Billetterie</h2><div class="panel">Prix du billet : ${state.ticket} €<input type="range" min="5" max="50" value="${state.ticket}" oninput="state.ticket=+this.value;render()"></div><h2>Installations</h2>${[["stadium","Stade"],["academy","Centre de formation"],["medical","Staff médical"]].map(([k,n])=>`<div class="panel"><b>${n}</b> · Niveau ${state[k]}/5<br><button onclick="action('upgrade',0,'${k}')" ${state[k]>=5||state.budget<state[k]*1500000?"disabled":""}>Améliorer · ${money(state[k]*1500000)}</button></div>`).join("")}`;}
+if(tab==="Classement"){let r=ranking(),mine=r.findIndex(x=>x.i===0)+1;h=`<div class="tiles"><div class="tile">Place<b>${mine}e</b></div><div class="tile">Points<b>${r[mine-1].points}</b></div><div class="tile">Coupe<b>${state.cup<0?"Finie":"Tour "+(state.cup+1)}</b></div></div><h2>Championnat · Division ${state.division}</h2><table><tr><th>#</th><th>Club</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Diff</th><th>Pts</th></tr>${r.map((x,i)=>`<tr class="${x.i===0?"me":""}"><td>${i+1}</td><td>${x.name}<br><small>${x.form.join(" ")}</small></td><td>${x.played}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf-x.ga}</td><td><b>${x.points}</b></td></tr>`).join("")}</table><h2>Meilleurs buteurs</h2><div class="list">${[...state.players].sort((a,b)=>b.goals-a.goals).slice(0,5).map(p=>`<div class="player">${p.name}<b> ⚽ ${p.goals}</b></div>`).join("")}</div><h2>Palmarès</h2><div class="panel">${state.honours.slice().reverse().join("<br>")||"Aucun titre pour le moment."}</div>`;}
+$("app").innerHTML=(notice?`<p class="notice">${notice}</p>`:"")+h;notice="";}
+function load(){try{let raw=localStorage.getItem(KEY);if(raw){let x=JSON.parse(raw);if(x&&Array.isArray(x.players)&&x.division>=1&&x.division<=3){state=x;state.club=state.club||"Mon FC";state.accounts=state.accounts||{};state.honours=state.honours||[];state.messages=state.messages||[];state.market=state.market||[];state.free=state.free||[];state.calendar=state.calendar||calendar();state.table=state.table||[];state.curve=state.curve||[state.budget];state.round=Math.max(0,Math.min(22,state.round||0));return;}}}catch(e){}newGame();}
+load();render();
+</script></body></html>
