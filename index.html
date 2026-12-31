@@ -1596,7 +1596,7 @@ function render(){
 
  $("app").innerHTML=
  (message?`<div class="notice">${escapeHTML(message)}</div>`:"")+
- views;
+ views[tab]();
 
  if(tab==="Transferts"&&sub!=="Historique"){
 
