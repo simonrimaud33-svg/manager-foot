@@ -88,8 +88,8 @@ window.onerror=(m,f,l)=>{document.getElementById('head').textContent='Erreur lig
 </script>
 <script>
 const KEY='manager-foot-v2';
-const PRENOMS='Leo Hugo Sami Noah Adam Enzo Yanis Tom Milo Ilyes Nathan Rayan Lucas Mathis Kenji Diego Marco Idris Théo Malo Nolan Amir Luka Jonas'.split(' ');
-const NOMS='Martel Diallo Vasseur Moreno Kacem Lenoir Brunet Silva Perrin Haddad Keller Rossi Traoré Fabre Novak Santos Maillard Benali Costa Roussel Ndiaye Lambert Ortiz Weber'.split(' ');
+const PRENOMS='Leo Hugo Sami Noah Adam Enzo Yanis Tom Milo Ilyes Nathan Rayan Lucas Mathis Kylian Karim Sofiane Bruno Pablo Thiago Mehdi Ousmane Youssef Nino Gabriel Ethan Sacha Aymen Ibrahim Mateo Kenji Diego Marco Idris Théo Malo Nolan Amir Luka Jonas'.split(' ');
+const NOMS='Martel Diallo Vasseur Moreno Kacem Lenoir Brunet Silva Perrin Haddad Keller Rossi Traoré Fabre Novak Santos Maillard Benali Costa Dubois Fontaine Mendes Garcia Bellamy Camara Koné Ferrari Petit Marchand Da-Silva Benzara Sow Lopez Morel Vidal Roussel Ndiaye Lambert Ortiz Weber'.split(' ');
 let CLUBS=['Mon FC','Olympique Riviera','AS des Monts','Racing du Port','Étoile Sud','FC Granit','US Vallée','Sporting Nord','Stade des Plaines','AC Lumière','Entente Ouest','Real Colline'];
 const LIGUES={3:CLUBS,
 2:['Mon FC','FC Atlantique','AS Volcan','Olympique des Dunes','US Forteresse','Racing Boréal','SC Mistral','Étoile du Canal','Athletic Riviera','FC Horizon','AS Corniche','Union Plateau'],
@@ -181,8 +181,8 @@ function joueur(poste,base=50,age=17+alea(18)){
 }
 function salaire(n){return Math.round((n-40)**2*12/100+5)*100}
 const valeur=j=>Math.round((Math.max(5,j.niv-40)**2*1500+(j.pot-j.niv)*15000)*(j.age>30?.5:1)/1000)*1000;
-const marche=()=>Array.from({length:32},(_,i)=>joueur(P[i%4],48+(3-S.div)*7+alea(18))).sort((a,b)=>b.niv-a.niv);
-const libres=()=>Array.from({length:8},(_,i)=>{const j=joueur(P[i%4],45+alea(12),24+alea(12));j.sal=Math.round(j.sal*1.6/100)*100;return j});
+const marche=()=>Array.from({length:64},(_,i)=>joueur(P[i%4],i<6?68+alea(8):48+(3-S.div)*7+alea(18))).sort((a,b)=>b.niv-a.niv);
+const libres=()=>Array.from({length:20},(_,i)=>{const j=joueur(P[i%4],45+alea(12),24+alea(12));j.sal=Math.round(j.sal*1.6/100)*100;return j});
 const noter=t=>S.transferts=[`Saison ${S.an} : ${t}`,...S.transferts].slice(0,15);
 function offrir(){
   if(!mercato()||S.offre||Math.random()>(S.effectif.some(k=>k.avendre)?.85:.4))return;
@@ -219,7 +219,7 @@ function saison(){
 }
 function nouvelle(){
   S={an:1,div:3,sponsor:'Sûr',transferts:[],club:'Mon FC',budget:3000000,schema:'4-4-2',style:'Équilibré',billet:20,entr:'Normal',palmares:[],stade:1,centre:1,medic:1,
-    effectif:[...'GGGDDDDDDDDMMMMMMMMAAAAA'].map(p=>joueur(p)),msg:['Bienvenue, coach.']};
+    effectif:[...'GGGGDDDDDDDDDDMMMMMMMMMMAAAAAA'].map(p=>joueur(p)),msg:['Bienvenue, coach.']};
   saison();
 }
 const mercato=()=>S.journee<4||(S.journee>=11&&S.journee<14);
@@ -277,7 +277,7 @@ function finSaison(){
     if(j.contrat>0&&j.age<37)return true;
     partis.push(j.nom);return false;
   });
-  for(let i=0;i<2+S.centre&&S.effectif.length<30;i++){const j=joueur(pick(P),38+S.centre*4,17);j.sal=500;j.contrat=3;S.effectif.push(j)}
+  for(let i=0;i<2+S.centre&&S.effectif.length<38;i++){const j=joueur(pick(P),38+S.centre*4,17);j.sal=500;j.contrat=3;S.effectif.push(j)}
   while(S.effectif.length<18||!S.effectif.some(j=>j.poste==='G'))S.effectif.push(joueur(S.effectif.some(j=>j.poste==='G')?pick(P):'G',45));
   saison();compta('Primes de fin de saison',prime+bonus);
   S.msg=[S.div<ancien?`⬆️ Montée en D${S.div} !`:S.div>ancien?`⬇️ Descente en D${S.div}.`:`Tu restes en D${S.div}.`,ok?`Objectif atteint : bonus ${euros(bonus)}.`:'Objectif du président manqué.',`Saison terminée : ${rang}e, prime ${euros(prime)}.`,partis.length?'Départs : '+partis.join(', '):'Aucun départ.','Des jeunes du centre arrivent.'];
@@ -288,13 +288,13 @@ function action(a,n,x){
   if(a==='suite')finSaison();
   if(a==='acheter'&&mercato()){
     const j=S.marche[n],offre=Math.round(x?valeur(j)*x:(j.demande||valeur(j)));
-    if(S.effectif.length>=32)alerte='Effectif complet (32) : vends d’abord un joueur.';
+    if(S.effectif.length>=40)alerte='Effectif complet (40) : vends d’abord un joueur.';
     else if(S.budget>=offre){
       if(!x||Math.random()<(x<1?.3:x>1?1:.65)){S.budget-=offre;j.contrat=3;S.effectif.push(j);S.marche.splice(n,1);alerte=`${j.nom} signe pour ${euros(offre)}.`;noter(alerte)}
       else{j.demande=Math.round(valeur(j)*1.15);alerte=`Offre refusée : son club demande ${euros(j.demande)}.`}
     }
   }
-  if(a==='libre'&&S.effectif.length<32){const l=S.libres.splice(n,1)[0];l.contrat=2;S.effectif.push(l);alerte=`${l.nom} signe libre.`;noter(alerte)}
+  if(a==='libre'&&S.effectif.length<40){const l=S.libres.splice(n,1)[0];l.contrat=2;S.effectif.push(l);alerte=`${l.nom} signe libre.`;noter(alerte)}
   if(a==='repondre'&&S.offre){
     const i=S.effectif.findIndex(k=>k.nom===S.offre.nom);
     if(n&&mercato()&&i>=0&&S.effectif.length>16){S.budget+=S.offre.prix;S.effectif.splice(i,1);noter(`${S.offre.nom} vendu ${euros(S.offre.prix)}`)}
@@ -304,7 +304,7 @@ function action(a,n,x){
   if(a==='vendre'&&mercato()&&S.effectif.length>16){const p=valeur(j)*(.7+Math.random()*.4);S.budget+=p;S.effectif.splice(n,1);info(`${j.nom} vendu ${euros(p)}.`);noter(`${j.nom} vendu ${euros(p)}`);sel=null}
   if(a==='prolonger'&&S.budget>=j.sal*10){S.budget-=j.sal*10;j.contrat+=2;j.sal=Math.round(Math.max(j.sal*1.15,salaire(j.niv))/100)*100}
   if(a==='soigner'&&j.bless&&S.budget>=100000){S.budget-=100000;j.bless--}
-  if(a==='preter'&&mercato()&&S.effectif.length<32){const j=S.marche[n],c=Math.round(valeur(j)*.15);if(S.budget>=c){S.budget-=c;j.contrat=1;j.pret=true;S.marche.splice(n,1);S.effectif.push(j);alerte=`${j.nom} arrive en prêt.`;noter(alerte)}}
+  if(a==='preter'&&mercato()&&S.effectif.length<40){const j=S.marche[n],c=Math.round(valeur(j)*.15);if(S.budget>=c){S.budget-=c;j.contrat=1;j.pret=true;S.marche.splice(n,1);S.effectif.push(j);alerte=`${j.nom} arrive en prêt.`;noter(alerte)}}
   if(a==='avendre')S.effectif[n].avendre=!S.effectif[n].avendre;
   if(a==='capitaine'){S.capitaine=S.effectif[n].nom;alerte=`${S.capitaine} est capitaine : +1 de force quand il joue.`}
   if(a==='tireur'){S.tireur=S.effectif[n].nom;alerte=`${S.tireur} tirera les penaltys.`}
@@ -367,7 +367,7 @@ function afficher(){
       const liste=S.marche.map((j,n)=>[j,n]).filter(([j])=>(filtre==='Tous'||j.poste===filtre)&&(!+maxi||valeur(j)<=+maxi)&&j.nom.toLowerCase().includes(cherche.toLowerCase())).sort(([a],[b])=>tri==='Prix'?valeur(a)-valeur(b):tri==='Potentiel'?b.pot-a.pot:tri==='Âge'?a.age-b.age:b.niv-a.niv);
       h+=`<p><input id="rech" placeholder="Chercher un nom" onchange="cherche=this.value;afficher()"></p><p>${menu(filtre,['Tous',...P].map(v=>[v,v]),'filtre')} ${menu(tri,['Note','Potentiel','Prix','Âge'].map(v=>[v,'Tri : '+v]),'tri')} ${menu(maxi,[[0,'Tout prix'],[500000,'≤ 500 000 €'],[1000000,'≤ 1 M€'],[2000000,'≤ 2 M€'],[5000000,'≤ 5 M€']],'maxi')}</p>`+liste.map(([j,n])=>ligne(j,[[.85,'Offre basse'],[1,'Prix juste'],[1.25,'Forcer']].map(([x,l])=>btn(l,`'acheter',${n},${x}`,!mercato()||S.budget<valeur(j)*x)).join(' ')+' '+btn('Prêt '+euros(valeur(j)*.15),`'preter',${n}`,!mercato()||S.budget<valeur(j)*.15)+(j.demande?' '+btn('Payer '+euros(j.demande),`'acheter',${n},0`,!mercato()||S.budget<j.demande):''))).join('');
     }
-    if(vue==='Libres')h+='<p><small>Sans indemnité, mais salaire élevé.</small></p>'+S.libres.map((j,n)=>ligne(j,btn('Recruter',`'libre',${n}`,S.effectif.length>=32))).join('');
+    if(vue==='Libres')h+='<p><small>Sans indemnité, mais salaire élevé.</small></p>'+S.libres.map((j,n)=>ligne(j,btn('Recruter',`'libre',${n}`,S.effectif.length>=40))).join('');
     if(vue==='Vendre')h+='<p><small>Mets un joueur en vente pour recevoir plus d’offres après les matchs.</small></p>'+S.effectif.map((j,n)=>j.pret?'':ligne(j,btn(j.avendre?'✅ En vente (retirer)':'Mettre en vente',`'avendre',${n}`)+' '+btn('Vendre tout de suite',`'vendre',${n}`,!mercato()||S.effectif.length<=16))).join('');
     if(vue==='Historique')h+='<p class="boite">'+(S.transferts.join('<br>')||'Aucun transfert.')+'</p>';
   }
@@ -481,7 +481,7 @@ function stade3d(js){
   const ballon=objet(new T.SphereGeometry(.5,16,12),new T.MeshLambertMaterial({map:balle}),0,.5,0);ballon.castShadow=true;
   const marque=objet(new T.ConeGeometry(.45,.8,4),new T.MeshBasicMaterial({color:'#f2c230'}),0,5,0);marque.rotation.x=Math.PI;
   const cible=new T.Vector3(),pos=new T.Vector3(0,30,75);
-  return{dessiner(f,cote,but){
+  return{liberer(){sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();m.dispose()}})},dessiner(f,cote,but){
     const w=cv.clientWidth||360,h=Math.round(w*.72);
     if(cv.width!==Math.floor(w*rendu3d.getPixelRatio())){rendu3d.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
     const bx=f.b[0]-52.5,bz=34-f.b[1];
@@ -550,14 +550,71 @@ function direct(finir){
   const engager=e=>{att=null;const t=js[e*11+9];arreter(52.5,34,j=>j===t?[52.5,34]:[j.e?Math.max(j===js[e*11+10]?53:58,j.bx):Math.min(j===js[e*11+10]?52:47,j.bx),j.bz],()=>prendre(t))};
   const chance=e=>Math.max(.08,Math.min(.5,.21+(F[e]-F[1-e])*.008+(e?TAC[tac][2]:TAC[tac][1])));
   const marquer=(e,tireur)=>{sc[e]++;if(!e)qui.push(titu[tireur.num-1]?titu[tireur.num-1].nom:titu[0].nom)};
+
+  let audio=null;try{audio=window.sonMatch=window.sonMatch||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+  function clameur(duree,force){
+    if(!audio)return;const n=audio.createBuffer(1,audio.sampleRate*duree,audio.sampleRate),d=n.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
+    const src=audio.createBufferSource(),filtre_=audio.createBiquadFilter(),vol=audio.createGain();
+    src.buffer=n;filtre_.type='bandpass';filtre_.frequency.value=700;vol.gain.value=force;
+    src.connect(filtre_);filtre_.connect(vol);vol.connect(audio.destination);src.start();
+  }
+  function sifflet(){
+    if(!audio)return;const o=audio.createOscillator(),v=audio.createGain();o.frequency.value=2300;v.gain.value=.08;
+    o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.45);
+  }
+  function corner(e){
+    const cx=e?.5:104.5,cz=Math.random()<.5?1:67,surface=e?8:97;
+    const tireur=pick(js.filter(j=>j.e===e&&j.l===2)),cibles=js.filter(j=>j.e===e&&j!==tireur&&j.l>0).slice(-4);
+    att={e};dire(`🚩 Corner pour ${noms[e]} !`);
+    arreter(cx,cz,j=>{
+      if(j===tireur)return[cx,cz];
+      if(j.l===0)return[j.e===e?j.bx:e?1:104,34];
+      const k=cibles.indexOf(j);
+      if(k>=0)return[surface+(e?1:-1)*(k%2)*4,25+k*6];
+      return j.e!==e?[surface+(e?-3:3),26+(js.indexOf(j)%5)*4]:[52.5,j.bz];
+    },()=>{
+      ballon.porteur=tireur;ballon.attente=99;
+      const centrer=(i,p)=>{const c=cibles[i%cibles.length];envoyer(c.x,c.z,20,4,c,()=>{prendre(c);tirer(c,p)})};
+      if(e)return centrer(alea(4),.14);
+      choix={titre:'Corner ! Où le tirer ?',opts:['Premier poteau','Second poteau','Jouer court'],ok:k=>{
+        if(k<2)return centrer(k,alea(2)===k?.34:.12);
+        const c=proche(0,{x:92,z:cz<34?14:54},tireur);att=null;envoyer(c.x,c.z,16,.2,c,()=>prendre(c));
+      }};
+    });
+  }
+  function coupFranc(e,tireur){
+    const x=e?23:82,z=22+alea(24),k0=titu.findIndex(j=>j.nom===S.tireur);if(!e&&k0>=0)tireur=js[k0];
+    const mur=js.filter(j=>j.e!==e&&j.l===1).slice(0,3);
+    sifflet();dire(`Coup franc pour ${noms[e]} !`);
+    arreter(x,z,j=>{
+      if(j===tireur)return[x,z];
+      const m=mur.indexOf(j);if(m>=0)return[x+(e?-9:9),z+(34-z)*.4+(m-1)*1.6];
+      return j.l===0?[j.e?104:1,34]:[e?Math.max(20,j.x):Math.min(85,j.x),j.bz];
+    },()=>{
+      ballon.porteur=tireur;ballon.attente=99;
+      if(e)return tirer(tireur,.09);
+      choix={titre:`Coup franc : ${tireur.nom} s’avance…`,opts:['Par-dessus le mur','Côté gardien','Centrer'],ok:k=>{
+        if(k<2)return tirer(tireur,alea(2)===k?.3:.08);
+        const c=pick(js.filter(j=>j.e===0&&j.l>1&&j!==tireur));envoyer(94,30+alea(8),20,4,c,()=>{prendre(c);tirer(c,.22)});
+      }};
+    });
+  }
+  function causerie(){
+    const d=sc[0]-sc[1];
+    choix={titre:'Mi-temps : que dis-tu au vestiaire ?',opts:['🔥 Secouer','👏 Encourager','🧠 Replacer'],ok:k=>{
+      const bonus=k===0?(d<0?5:-3):k===1?(d>=0?4:1):2;F[0]+=bonus;
+      dire(bonus>0?'Message reçu, l’équipe repart gonflée à bloc.':'Le vestiaire s’est crispé.');
+    }};
+  }
   function tirer(tireur,p){
     const e=tireur.e,cage=e?0:105,but=Math.random()<p,arr=!but&&Math.random()<.6,gardien=js[(1-e)*11];tirs[e]++;
     const z=but?31+Math.random()*6:arr?31.5+Math.random()*5:Math.random()<.5?26:42;
     gardien.plonge=z;
     envoyer(arr?(e?1.8:103.2):cage+(e?-1.6:1.6),z,26,but||arr?1.2:3.5,null,()=>{
       att=null;gardien.plonge=null;
-      if(but){marquer(e,tireur);flash=2.5;pause=7;fete={e,j:tireur};ralenti={e,i:Math.max(0,images.length-130),cote:e?-1:1};dire(`⚽ BUT pour ${noms[e]} ! ${tireur.nom}`)}
-      else if(arr){dire('🧤 Quel arrêt du gardien !');prendre(gardien);ballon.attente=1.8}
+      if(but){marquer(e,tireur);flash=2.5;pause=7;clameur(4,.5);fete={e,j:tireur};ralenti={e,i:Math.max(0,images.length-130),cote:e?-1:1};dire(`⚽ BUT pour ${noms[e]} ! ${tireur.nom}`)}
+      else if(arr){clameur(1.5,.25);if(Math.random()<.45)corner(e);else{dire('🧤 Quel arrêt du gardien !');prendre(gardien);ballon.attente=1.8}}
       else{dire('Ça passe à côté ! Six mètres.');arreter(e?5.5:99.5,34,j=>j===gardien?[e?5.5:99.5,34]:[j.bx+(e?12:-12),j.bz],()=>prendre(gardien))}
     },true);
   }
@@ -575,6 +632,7 @@ function direct(finir){
       }else if(e&&penalty)choix={titre:'Penalty contre toi ! Où plonge ton gardien ?',opts:['⬅️ Gauche','⬆️ Centre','➡️ Droite'],ok:k=>tirer(tireur,k===alea(3)?.1:.85)};
       else tirer(tireur,chance(e));
     };
+    if(!penalty&&Math.random()<.14)return coupFranc(e,tireur);
     if(!penalty)return proposer();
     dire('🚨 Faute dans la surface : penalty !');
     arreter(spot,34,j=>j===tireur?[spot,34]:j.l===0&&j.e!==e?[e?.5:104.5,34]:[e?Math.max(19,j.x):Math.min(86,j.x),j.bz],()=>{ballon.porteur=tireur;ballon.attente=99;proposer()});
@@ -646,7 +704,7 @@ function direct(finir){
     });
   }
   function terminer(){
-    fini=true;choix=null;const d=sc[0]-sc[1];
+    fini=true;choix=null;sifflet();const d=sc[0]-sc[1];
     finir({x:a?sc[1]:sc[0],y:a?sc[0]:sc[1],qui});
     dire(`Coup de sifflet final ! ${d>0?'🎉 Victoire':d<0?'Défaite':'Match nul'}${qui.length?'. Joueur du match : '+qui[0]:''}`);
   }
@@ -714,7 +772,7 @@ function direct(finir){
   const changer=d=>{cran=Math.max(0,Math.min(4,cran+d));vit=VIT[cran];regler_()};
   $('dlent').onclick=()=>changer(-1);$('dvit').onclick=()=>changer(1);$('dpause').onclick=()=>{vit=vit?0:VIT[cran];regler_()};regler_();
   $('dbtn').onclick=()=>{
-    if(fini){$('direct').hidden=true;cancelAnimationFrame(anim);return}
+    if(fini){$('direct').hidden=true;cancelAnimationFrame(anim);if(v3)v3.liberer();return}
     for(;min<90;min+=6)for(const e of[0,1])if(Math.random()<(.5+(e?-1:1)*((F[0]-F[1])*.015+TAC[tac][0]))*.8){tirs[e]++;if(Math.random()<chance(e))marquer(e,de(e))}
     min=90;flash=0;terminer();interface_();
   };
@@ -723,7 +781,7 @@ function direct(finir){
     if(!choix&&!fini){
       const v=dt*vit;flash=Math.max(0,flash-v);
       if(pause>0){pause-=v;if(pause<=0&&fete){const e=1-fete.e;fete=null;engager(e)}}
-      if(!arret&&pause<=0){min=Math.min(90,min+v);if(!mitemps&&min>=45){mitemps=true;dire('⏸️ Mi-temps : change ta consigne si besoin.');engager(1)}}
+      if(!arret&&pause<=0){min=Math.min(90,min+v);if(!mitemps&&min>=45){mitemps=true;sifflet();engager(1);causerie()}}
       animer(v,t);
       if(min>=90&&!att&&!ballon.vol&&!arret&&!fete&&!choix)terminer();
       if(min>=90&&att&&!ballon.vol)att=null;
@@ -785,7 +843,7 @@ window.jeux={
   },
   defi(id,v){const cle=S.an+id;if(S.jeu.pris[cle])return;S.jeu.pris[cle]=true;gagner('Défis',v);info='Défi réussi : +'+euros(v);sauver()},
   recruter(){
-    if(S.jeu.scout===S.an||S.budget<300000||S.effectif.length>=32)return;
+    if(S.jeu.scout===S.an||S.budget<300000||S.effectif.length>=40)return;
     S.jeu.scout=S.an;gagner('Recruteur',-300000);
     const j=joueur(pick(P),52+(3-S.div)*7,17+alea(3));j.pot=Math.min(94,j.niv+12+alea(12));j.contrat=4;S.effectif.push(j);
     info=`💎 Pépite trouvée : ${j.nom} (${j.poste}, ${j.age} ans, note ${j.niv}, potentiel ${j.pot}).`;sauver();
@@ -798,7 +856,7 @@ function ecran(){
   +`<div class="boite jeu"><b>🥅 Séance de tirs au but</b><br><small>3 buts sur 5 = 200 000 €. Une séance par journée.</small><br>`+['⬅️ Gauche','⬆️ Centre','➡️ Droite'].map((t,i)=>bouton(t,`jeux.tirer(${i})`,fait)).join('')+`</div>`
   +`<div class="boite jeu"><b>🎤 Conférence de presse</b><br>`+['Encourager','Critiquer (risqué)','Rester calme'].map((t,i)=>bouton(t,`jeux.presse(${i})`,S.jeu.presse===moment())).join('')+`</div>`
   +`<div class="boite jeu"><b>🎯 Défis de la saison</b>`+defis.map(([id,t,n,but,v])=>`<br>${t} : ${Math.min(n,but)}/${but} `+(S.jeu.pris[S.an+id]?'✅':bouton('Prendre '+euros(v),`jeux.defi('${id}',${v})`,n<but))).join('')+`</div>`
-  +`<div class="boite jeu"><b>🔎 Recruteur</b><br><small>Trouve un jeune talent, une fois par saison.</small><br>`+bouton('Envoyer (300 000 €)','jeux.recruter()',S.jeu.scout===S.an||S.budget<300000||S.effectif.length>=32)+`</div>`;
+  +`<div class="boite jeu"><b>🔎 Recruteur</b><br><small>Trouve un jeune talent, une fois par saison.</small><br>`+bouton('Envoyer (300 000 €)','jeux.recruter()',S.jeu.scout===S.an||S.budget<300000||S.effectif.length>=40)+`</div>`;
 }
 const preparer=()=>{S.jeu=S.jeu||{};S.jeu.pris=S.jeu.pris||{}};
 const ancienAfficher=afficher;
@@ -826,6 +884,68 @@ if(txt)new MutationObserver(()=>{
   const mien=S.msg.find(l=>l.startsWith('⚽')),neuf=t.split(', homme du match')[0]+(mien?' Homme du match : '+mien.slice(2):'');
   txt.textContent=neuf;
 }).observe(txt,{childList:true});
+afficher();
+})();
+</script>
+<script>
+// Grosse mise à jour : interface, économie, effectif
+(()=>{
+const police=document.createElement('link');police.rel='stylesheet';police.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&display=swap';document.head.appendChild(police);
+const css=document.createElement('style');document.head.appendChild(css);
+css.textContent=`
+:root,:root:not([data-theme=light]){--turf:#0f7a46}
+h1,h2,.note,.tuiles b,button.go,.score,.hero{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:.2px}
+main h2{font-size:21px;background:#0b1630;color:#fff;border-left:5px solid var(--gold);border-radius:4px 14px 14px 4px;padding:3px 14px}
+header#head{background:linear-gradient(135deg,#0b1630,#153a73);border:0;border-radius:18px;border-bottom:4px solid var(--gold);box-shadow:0 8px 22px #0006}
+#head h1{font-size:30px}.hud{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:8px}
+.hud div{background:#ffffff17;border-radius:10px;padding:5px 8px;font-size:11px}.hud b{display:block;font:800 19px 'Barlow Condensed',system-ui;color:var(--gold)}
+.boite,.alerte,.tuiles div,.cartes tr{border-radius:16px;box-shadow:0 4px 12px #0003}
+.tuiles b{font-size:19px}
+button{border-radius:12px;font-weight:600;transition:transform .08s}button:active{transform:scale(.95)}
+button.go{font-size:21px;box-shadow:0 5px 0 #8a6a00}
+select,input[type=text],#rech{border-radius:12px}
+nav{background:#0b1630!important;border-top:3px solid var(--gold)!important}
+nav button{background:none;color:#b9c6e4;line-height:1.2}nav button i{display:block;font-size:19px;font-style:normal}
+nav button.on{background:var(--gold);color:#1b1500}
+.hero{border-radius:22px;font-size:17px}.score{font-size:22px}`;
+Object.assign(SPONSORS,{'Buteur':'80 000 € par but marqué','Prestige':'500 000 € par match, seulement en D1'});
+const TV={3:80000,2:250000,1:700000};
+const preparer=()=>{
+  S.boutique=S.boutique||1;S.pret=S.pret||0;
+  if(S.version!==2){
+    S.version=2;S.marche=marche();S.libres=libres();
+    for(const p of'GDDMMA'){if(S.effectif.length<40)S.effectif.push(joueur(p,48+(3-S.div)*7))}
+    S.msg=['🎉 Grosse mise à jour : 6 renforts arrivent, le marché compte 64 joueurs et la boutique du club ouvre.'];
+  }
+};
+const ancienJouer=jouer;
+jouer=function(){
+  preparer();const k=S.journee;ancienJouer();if(S.journee===k)return;
+  const r=(S.hist||[])[k]||[0,0],gagne=r[0]>r[1];
+  const lignes=[['Droits TV',TV[S.div]],['Boutique',S.boutique*(gagne?60000:30000)],['Entretien du stade',-S.stade*25000]];
+  if(gagne)lignes.push(['Primes de victoire',-50000*(4-S.div)]);
+  if(S.sponsor==='Buteur')lignes.push(['Sponsor buteur',r[0]*80000]);
+  if(S.sponsor==='Prestige'&&S.div===1)lignes.push(['Sponsor prestige',500000]);
+  if(S.pret){const m=Math.min(S.pret,250000);S.pret-=m;lignes.push(['Remboursement banque',-m])}
+  for(const[c,v]of lignes){S.budget+=v;compta(c,v)}
+  S.courbe[S.courbe.length-1]=S.budget;
+  S.msg.push('Économie du match : '+euros(lignes.reduce((t,[,v])=>t+v,0))+' (détail dans Budget)');
+};
+window.eco={
+  boutique(){const p=S.boutique*800000;if(S.boutique<5&&S.budget>=p){S.budget-=p;compta('Travaux',-p);S.boutique++;sauver()}},
+  emprunter(m){if(S.pret)return;S.budget+=m;compta('Emprunt',m);S.pret=Math.round(m*1.1);sauver()}
+};
+const ICONES={Accueil:'🏠','Équipe':'👕',Transferts:'🔁',Budget:'💰',Club:'🏟️',Classement:'🏆',Jeux:'🎮'};
+const ancienAfficher=afficher;
+afficher=function(){
+  preparer();ancienAfficher();
+  head.innerHTML=`<h1>${propre(S.club)}</h1>Division ${S.div}, saison ${S.an}<div class="hud"><div>Budget<b>${euros(S.budget)}</b></div><div>Force<b>${force(0)}</b></div><div>Effectif<b>${S.effectif.length}/40</b></div></div>`;
+  nav.querySelectorAll('button').forEach(b=>{const t=b.textContent;if(ICONES[t])b.innerHTML=`<i>${ICONES[t]}</i>${t==='Classement'?'Ligue':t==='Transferts'?'Mercato':t}`});
+  if(onglet==='Budget')view.insertAdjacentHTML('beforeend',
+    `<h2>Boutique du club</h2><div class="boite">Niveau ${S.boutique} sur 5<br><small>${euros(S.boutique*30000)} par match, le double en cas de victoire.</small><br>${S.boutique<5?`<button ${S.budget<S.boutique*800000?'disabled':''} onclick="eco.boutique()">Agrandir (${euros(S.boutique*800000)})</button>`:''}</div>
+    <h2>Banque</h2><div class="boite">${S.pret?'Reste à rembourser : <b>'+euros(S.pret)+'</b> (250 000 € par match)':'<button onclick="eco.emprunter(2000000)">Emprunter 2 M€</button> <button onclick="eco.emprunter(5000000)">Emprunter 5 M€</button><br><small>Intérêts : 10 %.</small>'}</div>
+    <p class="boite">Droits TV en D${S.div} : ${euros(TV[S.div])} par match. Entretien du stade : ${euros(S.stade*25000)}.</p>`);
+};
 afficher();
 })();
 </script>
